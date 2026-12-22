@@ -3,7 +3,7 @@
    Chaque changement passe par act() : sauvegarde, réaffichage, annulation possible. */
 'use strict';
 
-const APP_VERSION = '1.2.0'; // à changer en même temps que VERSION dans sw.js
+const APP_VERSION = '1.3.0'; // à changer en même temps que VERSION dans sw.js
 const KEY = 'courses-noel-v1';
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -21,7 +21,7 @@ const ICON = {
 
 /* ——— État ——— */
 const fresh = () => ({
-  app: 'courses-noel', v: 1, guests: BASE_GUESTS,
+  app: 'courses-noel', v: 2, guests: BASE_GUESTS,
   it: {},      // par produit : { st: 'got' | 'no', shop, from, name, qty, aisle, veg, note, price, del }
   add: [],     // produits ajoutés : { id, shop, aisle, name, veg }
   prep: {},    // tâches cochées
@@ -39,7 +39,10 @@ const normalize = d => {
   return S;
 };
 let S = fresh();
-try { S = normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { /* première visite */ }
+let markOrder = true; // une seule fois : coche ce qui est dans la commande en ligne
+try { const d = JSON.parse(localStorage.getItem(KEY)); S = normalize(d); markOrder = !d || (d.v || 1) < 2; } catch (e) { /* première visite */ }
+if (markOrder) ITEMS.filter(x => x.order).forEach(x => { if (!(S.it[x.id] || {}).st) S.it[x.id] = { ...S.it[x.id], st: 'got' }; });
+S.v = 2;
 let undoSnap = null, query = '', justId = null, toastTimer, installEvt = null, waitingSW = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Sauvegarde impossible sur ce téléphone'); } };
 
@@ -121,11 +124,12 @@ function lightWire(got, total) {
 
 /* ——— Affichage : courses ——— */
 function itemHTML(x) {
-  const q = qtyText(x), tags = (x.veg ? '<span class="tag veg">végé</span>' : '') + (x.opt ? '<span class="tag">facultatif</span>' : '') + (x.promo ? '<span class="tag moved">promo</span>' : '') +
+  const q = qtyText(x), tags = (x.veg ? '<span class="tag veg">végé</span>' : '') + (x.opt ? '<span class="tag">facultatif</span>' : '') + (x.order ? '<span class="tag veg">commandé</span>' : '') + (x.promo ? '<span class="tag moved">promo</span>' : '') +
     (x.from && SHOPS[x.from] ? `<span class="tag moved">reporté de ${esc(SHOPS[x.from].name)}</span>` : '');
   const sub = [q && esc(q), x.price != null && `<em>${eur(x.price)}</em>`].filter(Boolean).join(' · ');
   let info = '';
   if (x.st !== 'got') {
+    if (x.order) info += `<p><strong>Commande en ligne :</strong> ${esc(x.order)}</p>`;
     if (x.brands) info += `<p><strong>Marques :</strong> ${esc(x.brands)}</p>`;
     if (x.look) info += `<p><strong>À chercher :</strong> ${esc(x.look)}</p>`;
     if (x.info) info += `<p>${esc(x.info)}</p>`;
@@ -141,7 +145,7 @@ function itemHTML(x) {
     } else {
       info += `<button class="miss" data-act="miss" data-id="${x.id}" data-key="miss-${x.id}">Introuvable</button>`;
     }
-  } else if (x.note) info = `<p class="note">${esc(x.note)}</p>`;
+  } else info = (x.order ? `<p><strong>Commande en ligne :</strong> ${esc(x.order)}</p>` : '') + (x.note ? `<p class="note">${esc(x.note)}</p>` : '');
   return `<li class="item ${x.st}${x.id === justId ? ' just' : ''}"><div class="row">` +
     `<button class="pick" data-act="got" data-id="${x.id}" data-key="got-${x.id}" aria-pressed="${x.st === 'got'}"><span class="box">${ICON.check}</span>` +
     `<span class="txt"><b>${esc(x.name)}</b>${tags}${sub ? `<span class="q">${sub}</span>` : ''}</span></button>` +
@@ -173,7 +177,7 @@ function renderCourses(A) {
   const keep = x => !(S.ui.todo && x.st === 'got') && !(S.ui.veg && !x.veg) && !(S.ui.promo && !x.promo);
   let html = '';
   if (query) {
-    const hit = A.filter(x => plain([x.name, x.brands, x.look, x.aisle, x.note, x.promo, x.web].join(' ')).includes(plain(query)) && keep(x));
+    const hit = A.filter(x => plain([x.name, x.brands, x.look, x.aisle, x.note, x.promo, x.web, x.order].join(' ')).includes(plain(query)) && keep(x));
     html = Object.keys(SHOPS).map(k => { const L = hit.filter(x => x.shop === k); return L.length ? `<div class="shop-head"><h2>${esc(SHOPS[k].full)}</h2></div>` + groupsHTML(L) : ''; }).join('') ||
       `<div class="empty"><b>Rien trouvé</b>Aucun produit ne correspond à « ${esc(query)} ».</div>`;
   } else {
@@ -260,7 +264,7 @@ function renderMore(A) {
     <div class="card set"><h2>Installer l’app</h2>${installEvt ? '<div class="stack"><button class="btn btn-main" data-act="install">Installer sur cet appareil</button></div>' : ''}
       <h3>iPhone</h3><ol class="steps"><li>Ouvre cette page dans Safari.</li><li>Touche Partager.</li><li>Choisis « Sur l’écran d’accueil ».</li></ol>
       <h3>Android</h3><ol class="steps"><li>Ouvre cette page dans Chrome.</li><li>Touche le menu ⋮.</li><li>Choisis « Installer l’application ».</li></ol></div>
-    <div class="card set"><h2>À propos</h2><p>Version ${APP_VERSION}. Fonctionne hors ligne après la première visite. Stocks des magasins non vérifiés. Les promos viennent des prospectus Intermarché (15 au 24 et 22 au 31 décembre 2026) . Les prix « vus sur le site » ont été relevés sur intermarche.com le 22 décembre 2026 pour le magasin Express Paris. Tout est à confirmer en rayon.</p>
+    <div class="card set"><h2>À propos</h2><p>Version ${APP_VERSION}. Fonctionne hors ligne après la première visite. Stocks des magasins non vérifiés. Les promos viennent des prospectus Intermarché (15 au 24 et 22 au 31 décembre 2026) . Les prix « vus sur le site » ont été relevés sur intermarche.com le 22 décembre 2026 pour le magasin Express Paris. Les produits marqués « commandé » sont dans la commande en ligne Intermarché du 22 décembre : décoche-les si elle n’est pas passée. Tout est à confirmer en rayon.</p>
       <div class="stack"><button class="btn" data-act="check-update">Chercher une mise à jour</button></div></div>`;
 }
 
