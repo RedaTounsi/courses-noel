@@ -1,6 +1,7 @@
 /* Contenu de l'app : magasins, produits, menu, préparation.
    Toutes les quantités sont écrites pour 10 convives ; l'app les recalcule.
-   Aucun prix ni stock ici : rien n'a été vérifié en magasin. */
+   Aucun stock ici : rien n'a été vérifié en magasin. Les seuls prix sont ceux des
+   prospectus Intermarché du 15 au 24 et du 22 au 31 décembre 2026 (champ promo). */
 'use strict';
 
 const BASE_GUESTS = 10;
@@ -19,34 +20,41 @@ const MOVE_TO = ['i', 'n', 'g', 'p'];
    Unités : 'g', 'kg', 'cl', ou un nom au pluriel (ou '') pour ce qui se compte. */
 const ITEMS = [
   // ——— Intermarché Express ———
-  { id: 'foie', shop: 'i', aisle: 'Frais de fête', name: 'Foie gras de canard entier mi-cuit', q: [450, 500, 'g'],
+  { id: 'foie', promo: '-34 % en caisse sur tous les foies gras Labeyrie, jusqu’au 24 déc. Repli : Les Thomasines entier mi-cuit IGP Sud-Ouest, 200 g à 14,39 € (sans remise, jusqu’au 31 déc.).',
+    shop: 'i', aisle: 'Frais de fête', name: 'Foie gras de canard entier mi-cuit', q: [450, 500, 'g'],
     brands: 'Labeyrie, Delpeyrat, Larnaudie, Montfort',
     look: '« Entier », mi-cuit, origine France ou IGP Sud-Ouest.',
     trap: 'E250 (nitrite) dans les ingrédients. « Bloc » = reconstitué. Déconseillés par Que Choisir (déc. 2026) pour leurs additifs : Diamant Noir mi-cuit, Maison Montfort cuit au torchon, Auchan Collection.' },
-  { id: 'saumon', shop: 'i', aisle: 'Frais de fête', name: 'Saumon fumé', q: [8, 10, 'tranches'],
+  { id: 'saumon', promo: 'Labeyrie MSC sauvage, 6 tranches (185 g) : 7,39 € au lieu de 11,20 €, jusqu’au 24 déc. L’offre vaut pour d’autres saumons de la gamme : cherche « Le Norvège ». Il faut 2 paquets.',
+    shop: 'i', aisle: 'Frais de fête', name: 'Saumon fumé', q: [8, 10, 'tranches'],
     brands: 'Labeyrie « Le Norvège » (valeur sûre)',
     look: 'Label Rouge ou bio, salé au sel sec, fumé au hêtre ou au chêne. Prends la date limite la plus lointaine.' },
-  { id: 'blinis', shop: 'i', aisle: 'Frais de fête', name: 'Blinis', q: [30, 40, 'petits'], brands: 'Blini',
+  { id: 'blinis', promo: '-68 % sur le 2e produit L’Atelier Blini (le moins cher des deux), jusqu’au 31 déc. Vaut aussi pour le houmous de la marque.',
+    shop: 'i', aisle: 'Frais de fête', name: 'Blinis', q: [30, 40, 'petits'], brands: 'Blini',
     info: 'Une partie servira aux blinis végé au houmous.' },
   { id: 'charc', shop: 'i', aisle: 'Frais de fête', name: 'Charcuterie', q: [200, 300, 'g'], opt: true,
     look: 'Jambon de Bayonne IGP, jambon ibérique ou saucisson Label Rouge.' },
 
-  { id: 'from', shop: 'i', aisle: 'Fromages et crèmerie', name: 'Plateau de 3 ou 4 fromages', q: [700, 800, 'g', 'au total'],
+  { id: 'from', promo: '« Foire au comté » AOP, de 9 à 30 mois, à partir de 16,99 € le kg, jusqu’au 24 déc. Choisis un 12 mois ou plus.',
+    shop: 'i', aisle: 'Fromages et crèmerie', name: 'Plateau de 3 ou 4 fromages', q: [700, 800, 'g', 'au total'],
     look: 'Mont d’or AOP, comté AOP 12 mois ou plus, roquefort Papillon ou Société, brie de Meaux AOP.' },
   { id: 'fromv', shop: 'i', aisle: 'Fromages et crèmerie', name: 'Fromage sans présure animale', q: { t: '1 petit' }, veg: true,
     look: 'Sur l’étiquette : « présure végétale », « coagulant microbien » ou « convient aux végétariens ».',
     trap: '« Présure » sans précision = d’origine animale.' },
-  { id: 'beurre', shop: 'i', aisle: 'Fromages et crèmerie', name: 'Beurre', q: { t: '250 g' }, brands: 'Isigny Sainte-Mère, Échiré' },
+  { id: 'beurre', promo: 'Beurre de baratte Le Gall doux, 250 g : 3,49 €, le 2e à 1,74 €, jusqu’au 31 déc. Ce n’est ni Isigny ni Échiré.',
+    shop: 'i', aisle: 'Fromages et crèmerie', name: 'Beurre', q: { t: '250 g' }, brands: 'Isigny Sainte-Mère, Échiré' },
   { id: 'creme', shop: 'i', aisle: 'Fromages et crèmerie', name: 'Crème entière', q: [60, 60, 'cl'],
     info: 'Pour 10 : 40 cl pour la sauce, le reste pour la purée.' },
   { id: 'oeufs', shop: 'i', aisle: 'Fromages et crèmerie', name: 'Œufs', q: { t: '6' }, look: 'Plein air ou bio.',
     info: 'Un seul sert à dorer les feuilletés.' },
 
-  { id: 'pate', shop: 'i', aisle: 'Plat végé', name: 'Pâtes feuilletées pur beurre', q: [2, 2, 'grandes'], veg: true,
+  { id: 'pate', promo: 'Monique Ranou, 230 g : 0,75 €, le 2e à 0,52 €, jusqu’au 24 déc. « Pur beurre » non mentionné : cherche la version pur beurre de la gamme.',
+    shop: 'i', aisle: 'Plat végé', name: 'Pâtes feuilletées pur beurre', q: [2, 2, 'grandes'], veg: true,
     look: 'Rectangulaires, mention « pur beurre ».', info: 'Pour 10 : 2 grandes, ou 4 petites.' },
   { id: 'champ', shop: 'i', aisle: 'Plat végé', name: 'Champignons', q: [1.75, 1.75, 'kg'], veg: true,
     look: 'Fermes et secs.', info: 'Pour 10 : 1,5 kg pour la farce, 250 g pour la sauce.' },
-  { id: 'marrons', shop: 'i', aisle: 'Plat végé', name: 'Marrons cuits entiers', q: [800, 800, 'g'], veg: true,
+  { id: 'marrons', promo: 'Marrons entiers Saint Eloi, 510 g : 5,44 €, le 2e à 3,80 € (9,24 € les deux), jusqu’au 24 déc. Marque du magasin.',
+    shop: 'i', aisle: 'Plat végé', name: 'Marrons cuits entiers', q: [800, 800, 'g'], veg: true,
     brands: 'Clément Faugier, Ponthier' },
   { id: 'epin', shop: 'i', aisle: 'Plat végé', name: 'Épinards', q: [500, 500, 'g'], veg: true, info: 'Frais ou surgelés.' },
   { id: 'noix', shop: 'i', aisle: 'Plat végé', name: 'Noix ou noisettes', q: [150, 150, 'g'], veg: true,
@@ -61,12 +69,16 @@ const ITEMS = [
 
   { id: 'figue', shop: 'i', aisle: 'Épicerie et boissons', name: 'Confit de figues', q: { t: '1 pot' }, veg: true, info: 'Pour l’entrée.' },
   { id: 'epice', shop: 'i', aisle: 'Épicerie et boissons', name: 'Pain d’épices', q: { t: '1' }, veg: true },
-  { id: 'papi', shop: 'i', aisle: 'Épicerie et boissons', name: 'Papillotes', q: { t: '1 sachet' }, brands: 'Révillon',
+  { id: 'papi', promo: 'Révillon pralinés lait, 340 g : 11,49 €, le 2e à 5,74 €, jusqu’au 24 déc.',
+    shop: 'i', aisle: 'Épicerie et boissons', name: 'Papillotes', q: { t: '1 sachet' }, brands: 'Révillon',
     trap: 'Vérifie l’absence de gélatine dans les ingrédients.' },
-  { id: 'bulles', shop: 'i', aisle: 'Épicerie et boissons', name: 'Champagne ou crémant', q: [2, 2, 'bouteilles'],
+  { id: 'bulles', promo: 'Nicolas Feuillatte brut : 20,11 € au lieu de 22,35 €. Crémant d’Alsace Expert Club : 5,99 €, le 2e à 3,59 €. Jusqu’au 24 déc. Avec la carte : 10 € en bon d’achat tous les 30 € d’alcools, du 21 au 24 déc. (conditions en caisse).',
+    shop: 'i', aisle: 'Épicerie et boissons', name: 'Champagne ou crémant', q: [2, 2, 'bouteilles'],
     brands: 'Nicolas Feuillatte, ou un crémant d’Alsace ou de Loire' },
-  { id: 'vin', shop: 'i', aisle: 'Épicerie et boissons', name: 'Vin', q: [3, 4, 'bouteilles'] },
-  { id: 'eau', shop: 'i', aisle: 'Épicerie et boissons', name: 'Eau et boissons sans alcool', q: [6, 8, 'bouteilles'] },
+  { id: 'vin', promo: 'Juliénas Expert Club : 6,49 € dont 1,30 € crédité sur la carte (jusqu’au 31 déc.). Médoc Cru Bourgeois 2018 Château L’Argenteyre : 7,99 €. Sauternes 2018 Château Delmond, pour le foie gras : 16,90 €. Jusqu’au 24 déc.',
+    shop: 'i', aisle: 'Épicerie et boissons', name: 'Vin', q: [3, 4, 'bouteilles'] },
+  { id: 'eau', promo: 'Orangina ou Oasis thé pêche 1,5 l : le 2e à -50 %, jusqu’au 24 déc.',
+    shop: 'i', aisle: 'Épicerie et boissons', name: 'Eau et boissons sans alcool', q: [6, 8, 'bouteilles'] },
 
   // ——— Naturalia ———
   { id: 'faux', shop: 'n', aisle: 'Alternatives végé', name: 'Faux gras végétal', q: { t: '1 pot' }, veg: true,
@@ -87,7 +99,8 @@ const ITEMS = [
   { id: 'hari', shop: 'p', aisle: 'Surgelés', name: 'Haricots verts extra-fins', q: [1.5, 1.5, 'kg'], veg: true },
   { id: 'goug', shop: 'p', aisle: 'Surgelés', name: 'Gougères ou feuilletés apéro', q: [30, 40, 'pièces'],
     trap: 'Vérifie qu’ils sont sans viande (lardons, jambon).' },
-  { id: 'buche', shop: 'p', aisle: 'Surgelés', name: 'Bûches', q: { t: '2 bûches de 6 parts' },
+  { id: 'buche', promo: 'Alternative chez Intermarché, jusqu’au 24 déc. : bûche glacée Nestlé 3 chocolats, 540 g, 5,99 € ; bûche pâtissière poire chocolat 6 parts, 13,99 €. Gélatine à vérifier.',
+    shop: 'p', aisle: 'Surgelés', name: 'Bûches', q: { t: '2 bûches de 6 parts' },
     trap: 'Au moins une sans gélatine, pour la personne végé.', info: 'Pour 10 : 2 bûches de 6 parts.' },
 
   // ——— Jour du repas ———

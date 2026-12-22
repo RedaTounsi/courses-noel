@@ -3,7 +3,7 @@
    Chaque changement passe par act() : sauvegarde, réaffichage, annulation possible. */
 'use strict';
 
-const APP_VERSION = '1.0.1'; // à changer en même temps que VERSION dans sw.js
+const APP_VERSION = '1.1.0'; // à changer en même temps que VERSION dans sw.js
 const KEY = 'courses-noel-v1';
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -26,7 +26,7 @@ const fresh = () => ({
   add: [],     // produits ajoutés : { id, shop, aisle, name, veg }
   prep: {},    // tâches cochées
   timers: {},  // minuteurs : { [tâche]: { end, label, min, done } }
-  ui: { view: 'courses', shop: 'i', todo: false, veg: false, theme: 'auto' }
+  ui: { view: 'courses', shop: 'i', todo: false, veg: false, promo: false, theme: 'auto' }
 });
 const normalize = d => {
   const f = fresh();
@@ -121,7 +121,7 @@ function lightWire(got, total) {
 
 /* ——— Affichage : courses ——— */
 function itemHTML(x) {
-  const q = qtyText(x), tags = (x.veg ? '<span class="tag veg">végé</span>' : '') + (x.opt ? '<span class="tag">facultatif</span>' : '') +
+  const q = qtyText(x), tags = (x.veg ? '<span class="tag veg">végé</span>' : '') + (x.opt ? '<span class="tag">facultatif</span>' : '') + (x.promo ? '<span class="tag moved">promo</span>' : '') +
     (x.from && SHOPS[x.from] ? `<span class="tag moved">reporté de ${esc(SHOPS[x.from].name)}</span>` : '');
   const sub = [q && esc(q), x.price != null && `<em>${eur(x.price)}</em>`].filter(Boolean).join(' · ');
   let info = '';
@@ -129,6 +129,7 @@ function itemHTML(x) {
     if (x.brands) info += `<p><strong>Marques :</strong> ${esc(x.brands)}</p>`;
     if (x.look) info += `<p><strong>À chercher :</strong> ${esc(x.look)}</p>`;
     if (x.info) info += `<p>${esc(x.info)}</p>`;
+    if (x.promo) info += `<p class="promo"><strong>Promo prospectus :</strong> ${esc(x.promo)}</p>`;
     if (x.trap) info += `<p class="trap"><strong>Piège :</strong> ${esc(x.trap)}</p>`;
     if (x.note) info += `<p class="note">${esc(x.note)}</p>`;
     if (x.st === 'no') {
@@ -165,12 +166,13 @@ function renderCourses(A) {
   }).join('');
   document.querySelector('[data-act="f-todo"]').setAttribute('aria-pressed', S.ui.todo);
   document.querySelector('[data-act="f-veg"]').setAttribute('aria-pressed', S.ui.veg);
+  document.querySelector('[data-act="f-promo"]').setAttribute('aria-pressed', S.ui.promo);
   $('#undoBtn').disabled = !undoSnap;
 
-  const keep = x => !(S.ui.todo && x.st === 'got') && !(S.ui.veg && !x.veg);
+  const keep = x => !(S.ui.todo && x.st === 'got') && !(S.ui.veg && !x.veg) && !(S.ui.promo && !x.promo);
   let html = '';
   if (query) {
-    const hit = A.filter(x => plain([x.name, x.brands, x.look, x.aisle, x.note].join(' ')).includes(plain(query)) && keep(x));
+    const hit = A.filter(x => plain([x.name, x.brands, x.look, x.aisle, x.note, x.promo].join(' ')).includes(plain(query)) && keep(x));
     html = Object.keys(SHOPS).map(k => { const L = hit.filter(x => x.shop === k); return L.length ? `<div class="shop-head"><h2>${esc(SHOPS[k].full)}</h2></div>` + groupsHTML(L) : ''; }).join('') ||
       `<div class="empty"><b>Rien trouvé</b>Aucun produit ne correspond à « ${esc(query)} ».</div>`;
   } else {
@@ -257,7 +259,7 @@ function renderMore(A) {
     <div class="card set"><h2>Installer l’app</h2>${installEvt ? '<div class="stack"><button class="btn btn-main" data-act="install">Installer sur cet appareil</button></div>' : ''}
       <h3>iPhone</h3><ol class="steps"><li>Ouvre cette page dans Safari.</li><li>Touche Partager.</li><li>Choisis « Sur l’écran d’accueil ».</li></ol>
       <h3>Android</h3><ol class="steps"><li>Ouvre cette page dans Chrome.</li><li>Touche le menu ⋮.</li><li>Choisis « Installer l’application ».</li></ol></div>
-    <div class="card set"><h2>À propos</h2><p>Version ${APP_VERSION}. Fonctionne hors ligne après la première visite. Stocks des magasins non vérifiés ; aucun prix n’est préenregistré.</p>
+    <div class="card set"><h2>À propos</h2><p>Version ${APP_VERSION}. Fonctionne hors ligne après la première visite. Stocks des magasins non vérifiés. Les promos viennent des prospectus Intermarché (15 au 24 et 22 au 31 décembre 2026) : à confirmer en rayon, selon ton magasin.</p>
       <div class="stack"><button class="btn" data-act="check-update">Chercher une mise à jour</button></div></div>`;
 }
 
@@ -396,6 +398,7 @@ const ACTIONS = {
   shop: d => { S.ui.shop = d.shop; query = ''; $('#q').value = ''; render(); const top = $('#shops').offsetTop; if (scrollY > top) scrollTo(0, top); },
   'f-todo': () => { S.ui.todo = !S.ui.todo; render(); },
   'f-veg': () => { S.ui.veg = !S.ui.veg; render(); },
+  'f-promo': () => { S.ui.promo = !S.ui.promo; render(); },
   undo,
   got: d => { const on = (S.it[d.id] || {}).st === 'got'; if (!on) justId = d.id; act(on ? 'Remis à prendre' : 'Dans le sac', () => patch(d.id, { st: on ? '' : 'got' })); },
   miss: d => { const on = (S.it[d.id] || {}).st === 'no'; act(on ? 'Remis à prendre' : 'Noté introuvable', () => patch(d.id, { st: on ? '' : 'no' })); },
