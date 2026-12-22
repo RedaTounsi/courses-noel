@@ -174,6 +174,11 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .block h2 { font-size: 22px; color: var(--accent); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .block h2 .tag { margin: 0; font-family: Figtree, system-ui, sans-serif; }
 .block > p { margin-top: 6px; }
+.block h2 .num { width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff; font: 800 16px Figtree, system-ui, sans-serif; display: grid; place-items: center; }
+.block .when { color: var(--mute); font-size: 14px; font-weight: 600; }
+.block .drink { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--gold-bg); color: var(--gold); }
+.block .drink strong { color: inherit; }
+.block h3 { margin-top: 14px; font-size: 13px; letter-spacing: .8px; text-transform: uppercase; color: var(--mute); }
 .vegline { margin-top: 10px !important; padding: 8px 12px; border-radius: 12px; background: var(--green-bg); color: var(--green); font-weight: 600; }
 .block.gold { background: var(--gold-bg); border-color: transparent; }
 .block.gold h2 { color: var(--gold); }
@@ -205,7 +210,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .rows li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
 .rows li:last-child { border: 0; font-weight: 800; }
 .stack { display: grid; gap: 8px; margin-top: 12px; }
-.steps { counter-reset: s; margin-top: 8px; }
+.steps { counter-reset: s; margin: 8px 0 0; padding: 0; list-style: none; }
 .steps li { counter-increment: s; padding: 4px 0 4px 30px; position: relative; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 5px; width: 21px; height: 21px; border-radius: 50%; background: var(--soft); color: var(--accent); font-size: 13px; font-weight: 800; display: grid; place-items: center; }
 .set h3 { margin-top: 12px; font-size: 16px; }

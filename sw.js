@@ -1,7 +1,7 @@
 /* Service worker : garde l'app en cache pour qu'elle marche hors ligne.
    Pour publier une mise à jour, change VERSION (et APP_VERSION dans js/app.js) :
    le téléphone télécharge la nouvelle version, puis l'app propose de l'activer. */
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const CACHE = 'courses-noel-' + VERSION;
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',

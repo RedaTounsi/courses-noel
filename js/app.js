@@ -3,7 +3,7 @@
    Chaque changement passe par act() : sauvegarde, réaffichage, annulation possible. */
 'use strict';
 
-const APP_VERSION = '1.3.0'; // à changer en même temps que VERSION dans sw.js
+const APP_VERSION = '1.4.0'; // à changer en même temps que VERSION dans sw.js
 const KEY = 'courses-noel-v1';
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -39,10 +39,10 @@ const normalize = d => {
   return S;
 };
 let S = fresh();
-let markOrder = true; // une seule fois : coche ce qui est dans la commande en ligne
-try { const d = JSON.parse(localStorage.getItem(KEY)); S = normalize(d); markOrder = !d || (d.v || 1) < 2; } catch (e) { /* première visite */ }
-if (markOrder) ITEMS.filter(x => x.order).forEach(x => { if (!(S.it[x.id] || {}).st) S.it[x.id] = { ...S.it[x.id], st: 'got' }; });
-S.v = 2;
+let orderRev = 0; // dernière révision de la commande en ligne déjà cochée sur ce téléphone
+try { const d = JSON.parse(localStorage.getItem(KEY)); S = normalize(d); orderRev = (d && d.orderRev) || 0; } catch (e) { /* première visite */ }
+if (orderRev < ORDER_REV) ITEMS.filter(x => x.order).forEach(x => { if (!(S.it[x.id] || {}).st) S.it[x.id] = { ...S.it[x.id], st: 'got' }; });
+S.orderRev = ORDER_REV;
 let undoSnap = null, query = '', justId = null, toastTimer, installEvt = null, waitingSW = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Sauvegarde impossible sur ce téléphone'); } };
 
@@ -164,7 +164,7 @@ function shopHeadHTML(k, items) {
     `<span>${got}/${items.length}${no ? ` · ${no} introuvable${no > 1 ? 's' : ''}` : ''}${priced.length ? ` · ${eur(sum)}` : ''}</span></div></div>`;
 }
 function renderCourses(A) {
-  $('#shops').firstElementChild.innerHTML = Object.keys(SHOPS).map(k => {
+  $('#shops').firstElementChild.innerHTML = Object.keys(SHOPS).filter(k => k === S.ui.shop || A.some(x => x.shop === k)).map(k => {
     const T = A.filter(x => x.shop === k), left = T.filter(x => x.st !== 'got').length, pct = T.length ? (T.length - left) / T.length * 100 : 0;
     return `<button class="shop-tab${T.length && !left ? ' done' : ''}" data-act="shop" data-shop="${k}" data-key="shop-${k}" aria-pressed="${k === S.ui.shop && !query}">` +
       `${esc(SHOPS[k].name)}<span class="n" aria-label="${left} à prendre">${left || '✓'}</span><i style="width:${pct}%"></i></button>`;
@@ -189,8 +189,14 @@ function renderCourses(A) {
 
 /* ——— Affichage : menu ——— */
 function renderMenu() {
-  $('#menu').innerHTML = `<h2 class="lead">Le menu</h2><p>Écrit pour ${BASE_GUESTS} convives. Tu en as réglé ${S.guests}.</p>` +
-    MENU.map(c => `<div class="card block"><h2>${esc(c.title)}${c.badge ? `<span class="tag veg">${esc(c.badge)}</span>` : ''}</h2><p>${esc(c.text)}</p>${c.veg ? `<p class="vegline">Végé : ${esc(c.veg)}</p>` : ''}</div>`).join('') +
+  const course = (c, i) => `<div class="card block"><h2><span class="num">${i + 1}</span>${esc(c.title)}${c.badge ? `<span class="tag veg">${esc(c.badge)}</span>` : ''}</h2>` +
+    (c.time ? `<p class="when">${esc(c.time)}</p>` : '') + `<p>${esc(c.text)}</p>` +
+    (c.drink ? `<p class="drink"><strong>À boire :</strong> ${esc(c.drink)}</p>` : '') +
+    (c.serve ? `<h3>Préparer et présenter</h3><ol class="steps">${c.serve.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '') +
+    (c.veg ? `<p class="vegline">Végé : ${esc(c.veg)}</p>` : '') + '</div>';
+  $('#menu').innerHTML = `<h2 class="lead">Le repas, dans l’ordre</h2><p>Écrit pour ${BASE_GUESTS} convives. La personne végé ne mange ni viande ni poisson ; œufs et produits laitiers lui vont.</p>` +
+    MENU.map(course).join('') +
+    `<div class="card block"><h2>Les boissons en un coup d’œil</h2><ul class="bullets">${DRINKS.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` +
     `<div class="card block gold"><h2>À confirmer</h2><ul class="bullets">${TO_CONFIRM.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` +
     `<div class="card block"><h2>Lire une étiquette</h2><ul class="bullets">${LABELS.map(l => `<li><b>${esc(l[0])}</b> : ${esc(l[1])}</li>`).join('')}</ul></div>`;
 }
@@ -393,7 +399,7 @@ $('#importFile').addEventListener('change', async e => {
   try {
     const d = JSON.parse(await file.text());
     if (d.app !== 'courses-noel' || !d.data) throw new Error('format');
-    act('Données importées', () => { S = { ...normalize(d.data), ui: { ...S.ui, theme: S.ui.theme } }; });
+    act('Données importées', () => { S = { ...normalize(d.data), orderRev: ORDER_REV, ui: { ...S.ui, theme: S.ui.theme } }; });
   } catch (err) { toast('Ce fichier n’est pas une sauvegarde de l’app'); }
 });
 
@@ -425,7 +431,7 @@ const ACTIONS = {
   export: exportData,
   import: () => $('#importFile').click(),
   reset: () => confirmSheet('Tout remettre à zéro ?', 'Coches, ajouts, notes et prix seront effacés. Tu pourras annuler juste après.', 'Oui, effacer', 'reset-yes'),
-  'reset-yes': () => { closeSheet(); act('Tout est remis à zéro', () => { S = { ...fresh(), ui: S.ui }; }); tick(); },
+  'reset-yes': () => { closeSheet(); act('Tout est remis à zéro', () => { S = { ...fresh(), orderRev: ORDER_REV, ui: S.ui }; }); tick(); },
   install: async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); },
   update: () => { if (waitingSW) waitingSW.postMessage('SKIP_WAITING'); else location.reload(); },
   'check-update': async () => {
