@@ -1,7 +1,8 @@
 /* Contenu de l'app : magasins, produits, menu, préparation.
    Toutes les quantités sont écrites pour 10 convives ; l'app les recalcule.
    Aucun stock ici : rien n'a été vérifié en magasin. Les seuls prix sont ceux des
-   prospectus Intermarché du 15 au 24 et du 22 au 31 décembre 2026 (champ promo). */
+   prospectus Intermarché du 15 au 24 et du 22 au 31 décembre 2026 (champ promo)
+   et ceux relevés sur intermarche.com le 22 décembre 2026, magasin Express Paris (champ web). */
 'use strict';
 
 const BASE_GUESTS = 10;
@@ -20,22 +21,26 @@ const MOVE_TO = ['i', 'n', 'g', 'p'];
    Unités : 'g', 'kg', 'cl', ou un nom au pluriel (ou '') pour ce qui se compte. */
 const ITEMS = [
   // ——— Intermarché Express ———
-  { id: 'foie', promo: '-34 % en caisse sur tous les foies gras Labeyrie, jusqu’au 24 déc. Repli : Les Thomasines entier mi-cuit IGP Sud-Ouest, 200 g à 14,39 € (sans remise, jusqu’au 31 déc.).',
+  { id: 'foie', web: 'Itinéraire de nos Régions entier du Sud-Ouest cuit au torchon, 270 g : 18,80 € au lieu de 28,49 € (-34 % jusqu’au 24 déc.), sans nitrite dans les ingrédients ; 2 paquets pour 10. Delpeyrat entier mi-cuit IGP, 180 g : 26,90 €, sans nitrite. Attention : les Labeyrie à -34 % sont des blocs.',
+    promo: '-34 % en caisse sur les foies gras Labeyrie, jusqu’au 24 déc. (en ligne, seuls des blocs en profitent). Autre piste : Les Thomasines entier mi-cuit IGP Sud-Ouest, 200 g à 14,39 € (sans remise, jusqu’au 31 déc.).',
     shop: 'i', aisle: 'Frais de fête', name: 'Foie gras de canard entier mi-cuit', q: [450, 500, 'g'],
     brands: 'Labeyrie, Delpeyrat, Larnaudie, Montfort',
     look: '« Entier », mi-cuit, origine France ou IGP Sud-Ouest.',
     trap: 'E250 (nitrite) dans les ingrédients. « Bloc » = reconstitué. Déconseillés par Que Choisir (déc. 2026) pour leurs additifs : Diamant Noir mi-cuit, Maison Montfort cuit au torchon, Auchan Collection.' },
-  { id: 'saumon', promo: 'Labeyrie MSC sauvage, 6 tranches (185 g) : 7,39 € au lieu de 11,20 €, jusqu’au 24 déc. L’offre vaut pour d’autres saumons de la gamme : cherche « Le Norvège ». Il faut 2 paquets.',
+  { id: 'saumon', web: 'Labeyrie Le Norvège, 5 tranches (190 g) : 9,29 € ; 2 barquettes pour 10. Odyssée saumon fumé bio, 4 tranches (120 g) : 6,44 €. Delpeyrat sauvage, 8 tranches (200 g) : 9,99 € dont 34 % crédités sur la carte.',
+    promo: 'Labeyrie MSC sauvage, 6 tranches (185 g) : 7,39 € au lieu de 11,20 €, jusqu’au 24 déc. L’offre vaut pour d’autres saumons de la gamme : cherche « Le Norvège ». Il faut 2 paquets.',
     shop: 'i', aisle: 'Frais de fête', name: 'Saumon fumé', q: [8, 10, 'tranches'],
     brands: 'Labeyrie « Le Norvège » (valeur sûre)',
     look: 'Label Rouge ou bio, salé au sel sec, fumé au hêtre ou au chêne. Prends la date limite la plus lointaine.' },
-  { id: 'blinis', promo: '-68 % sur le 2e produit L’Atelier Blini (le moins cher des deux), jusqu’au 31 déc. Vaut aussi pour le houmous de la marque.',
+  { id: 'blinis', web: 'Blini apéro x25 : 2,28 € ; Labeyrie cocktail x24 : 1,99 € ; Blini cocktail à l’aneth x20 : 1,49 €. Houmous Blini 200 g : 2,34 €.',
+    promo: '-68 % sur le 2e produit L’Atelier Blini (le moins cher des deux), jusqu’au 31 déc. Vaut aussi pour le houmous de la marque.',
     shop: 'i', aisle: 'Frais de fête', name: 'Blinis', q: [30, 40, 'petits'], brands: 'Blini',
     info: 'Une partie servira aux blinis végé au houmous.' },
   { id: 'charc', shop: 'i', aisle: 'Frais de fête', name: 'Charcuterie', q: [200, 300, 'g'], opt: true,
     look: 'Jambon de Bayonne IGP, jambon ibérique ou saucisson Label Rouge.' },
 
-  { id: 'from', promo: '« Foire au comté » AOP, de 9 à 30 mois, à partir de 16,99 € le kg, jusqu’au 24 déc. Choisis un 12 mois ou plus.',
+  { id: 'from', web: 'Comté 12 mois : Entremont 200 g à 4,71 €, Président Montarlier 200 g à 5,85 €. Roquefort : Société AOP 150 g à 3,19 €, Papillon 170 g environ à 4,40 €. Brie de Meaux AOP au lait cru Itinéraire de nos Régions 200 g : 3,44 €. Mont d’or : indisponible en ligne.',
+    promo: '« Foire au comté » AOP, de 9 à 30 mois, à partir de 16,99 € le kg, jusqu’au 24 déc. Choisis un 12 mois ou plus.',
     shop: 'i', aisle: 'Fromages et crèmerie', name: 'Plateau de 3 ou 4 fromages', q: [700, 800, 'g', 'au total'],
     look: 'Mont d’or AOP, comté AOP 12 mois ou plus, roquefort Papillon ou Société, brie de Meaux AOP.' },
   { id: 'fromv', shop: 'i', aisle: 'Fromages et crèmerie', name: 'Fromage sans présure animale', q: { t: '1 petit' }, veg: true,
@@ -48,31 +53,41 @@ const ITEMS = [
   { id: 'oeufs', shop: 'i', aisle: 'Fromages et crèmerie', name: 'Œufs', q: { t: '6' }, look: 'Plein air ou bio.',
     info: 'Un seul sert à dorer les feuilletés.' },
 
-  { id: 'pate', promo: 'Monique Ranou, 230 g : 0,75 €, le 2e à 0,52 €, jusqu’au 24 déc. « Pur beurre » non mentionné : cherche la version pur beurre de la gamme.',
+  { id: 'pate', web: 'Pur beurre, 230 g : Monique Ranou 1,25 €, Marie 1,29 €. À ce format, prends-en 4.',
+    promo: 'Monique Ranou, 230 g : 0,75 €, le 2e à 0,52 €, jusqu’au 24 déc. « Pur beurre » non mentionné : cherche la version pur beurre de la gamme.',
     shop: 'i', aisle: 'Plat végé', name: 'Pâtes feuilletées pur beurre', q: [2, 2, 'grandes'], veg: true,
     look: 'Rectangulaires, mention « pur beurre ».', info: 'Pour 10 : 2 grandes, ou 4 petites.' },
-  { id: 'champ', shop: 'i', aisle: 'Plat végé', name: 'Champignons', q: [1.75, 1.75, 'kg'], veg: true,
+  { id: 'champ', web: 'Champignons bruns de Paris, France, barquette de 400 g : 2,49 € (4 à 5 barquettes pour 10).',
+    shop: 'i', aisle: 'Plat végé', name: 'Champignons', q: [1.75, 1.75, 'kg'], veg: true,
     look: 'Fermes et secs.', info: 'Pour 10 : 1,5 kg pour la farce, 250 g pour la sauce.' },
-  { id: 'marrons', promo: 'Marrons entiers Saint Eloi, 510 g : 5,44 €, le 2e à 3,80 € (9,24 € les deux), jusqu’au 24 déc. Marque du magasin.',
+  { id: 'marrons', web: 'Marrons entiers en bocal (Gillet Contres 420 g) : indisponibles en ligne. Marrons frais en vrac : 7,99 € le kg. Prévois Naturalia ou Picard en repli.',
+    promo: 'Marrons entiers Saint Eloi, 510 g : 5,44 €, le 2e à 3,80 € (9,24 € les deux), jusqu’au 24 déc. Marque du magasin.',
     shop: 'i', aisle: 'Plat végé', name: 'Marrons cuits entiers', q: [800, 800, 'g'], veg: true,
     brands: 'Clément Faugier, Ponthier' },
-  { id: 'epin', shop: 'i', aisle: 'Plat végé', name: 'Épinards', q: [500, 500, 'g'], veg: true, info: 'Frais ou surgelés.' },
+  { id: 'epin', web: 'Surgelés en branches Saint Eloi, 1 kg : 1,42 €. Frais 350 g : indisponibles en ligne. Jeunes pousses Florette 100 g : 2,22 €.',
+    shop: 'i', aisle: 'Plat végé', name: 'Épinards', q: [500, 500, 'g'], veg: true, info: 'Frais ou surgelés.' },
   { id: 'noix', shop: 'i', aisle: 'Plat végé', name: 'Noix ou noisettes', q: [150, 150, 'g'], veg: true,
     trap: 'À laisser de côté en cas d’allergie (à confirmer avec les invités).' },
   { id: 'echal', shop: 'i', aisle: 'Plat végé', name: 'Échalotes, ail, thym', q: { t: '4 échalotes, 1 tête d’ail, thym' }, veg: true },
 
-  { id: 'patate', shop: 'i', aisle: 'Fruits et légumes', name: 'Patates douces', q: [2, 2.5, 'kg'], veg: true,
+  { id: 'patate', web: 'En vrac, origine France : 2,95 € le kg.',
+    shop: 'i', aisle: 'Fruits et légumes', name: 'Patates douces', q: [2, 2.5, 'kg'], veg: true,
     look: 'Fermes, de taille proche pour cuire en même temps.' },
   { id: 'mache', shop: 'i', aisle: 'Fruits et légumes', name: 'Mâche', q: [300, 300, 'g'], veg: true, info: 'Pour l’entrée et le fromage.' },
-  { id: 'clem', shop: 'i', aisle: 'Fruits et légumes', name: 'Clémentines', q: [2, 2, 'kg'], veg: true, look: 'Clémentine de Corse IGP si possible.' },
+  { id: 'clem', web: 'Clémentine de Corse non trouvée en ligne. Filet de 1 kg, Espagne, catégorie 2 : 1,89 €.',
+    shop: 'i', aisle: 'Fruits et légumes', name: 'Clémentines', q: [2, 2, 'kg'], veg: true, look: 'Clémentine de Corse IGP si possible.' },
   { id: 'citron', shop: 'i', aisle: 'Fruits et légumes', name: 'Citrons', q: [3, 3, ''], veg: true, info: 'Pour le saumon.' },
 
-  { id: 'figue', shop: 'i', aisle: 'Épicerie et boissons', name: 'Confit de figues', q: { t: '1 pot' }, veg: true, info: 'Pour l’entrée.' },
-  { id: 'epice', shop: 'i', aisle: 'Épicerie et boissons', name: 'Pain d’épices', q: { t: '1' }, veg: true },
-  { id: 'papi', promo: 'Révillon pralinés lait, 340 g : 11,49 €, le 2e à 5,74 €, jusqu’au 24 déc.',
+  { id: 'figue', web: 'Confit de figues Lucien Georgelin 150 g : indisponible en ligne. Prévois Naturalia ou G20 en repli.',
+    shop: 'i', aisle: 'Épicerie et boissons', name: 'Confit de figues', q: { t: '1 pot' }, veg: true, info: 'Pour l’entrée.' },
+  { id: 'epice', web: 'Chabrior au miel 350 g : 2,01 € ; Albert Ménès pur miel 300 g : 4,29 €.',
+    shop: 'i', aisle: 'Épicerie et boissons', name: 'Pain d’épices', q: { t: '1' }, veg: true },
+  { id: 'papi', web: 'Révillon mini papillotes, sachet de 180 g : 5,99 € (noir et lait, ou lait praliné). Le sachet de 360 g est indisponible.',
+    promo: 'Révillon pralinés lait, 340 g : 11,49 €, le 2e à 5,74 €, jusqu’au 24 déc.',
     shop: 'i', aisle: 'Épicerie et boissons', name: 'Papillotes', q: { t: '1 sachet' }, brands: 'Révillon',
     trap: 'Vérifie l’absence de gélatine dans les ingrédients.' },
-  { id: 'bulles', promo: 'Nicolas Feuillatte brut : 20,11 € au lieu de 22,35 €. Crémant d’Alsace Expert Club : 5,99 €, le 2e à 3,59 €. Jusqu’au 24 déc. Avec la carte : 10 € en bon d’achat tous les 30 € d’alcools, du 21 au 24 déc. (conditions en caisse).',
+  { id: 'bulles', web: 'Nicolas Feuillatte Grande Réserve brut : 33,60 € en ligne, bien plus que les 20,11 € du prospectus : compare en rayon. Crémant de Loire : Expert Club 5,55 €, Lacheteau 7,62 €. Crémant d’Alsace bio Expert Club : 7,84 €.',
+    promo: 'Nicolas Feuillatte brut : 20,11 € au lieu de 22,35 €. Crémant d’Alsace Expert Club : 5,99 €, le 2e à 3,59 €. Jusqu’au 24 déc. Avec la carte : 10 € en bon d’achat tous les 30 € d’alcools, du 21 au 24 déc. (conditions en caisse).',
     shop: 'i', aisle: 'Épicerie et boissons', name: 'Champagne ou crémant', q: [2, 2, 'bouteilles'],
     brands: 'Nicolas Feuillatte, ou un crémant d’Alsace ou de Loire' },
   { id: 'vin', promo: 'Juliénas Expert Club : 6,49 € dont 1,30 € crédité sur la carte (jusqu’au 31 déc.). Médoc Cru Bourgeois 2018 Château L’Argenteyre : 7,99 €. Sauternes 2018 Château Delmond, pour le foie gras : 16,90 €. Jusqu’au 24 déc.',
@@ -99,7 +114,8 @@ const ITEMS = [
   { id: 'hari', shop: 'p', aisle: 'Surgelés', name: 'Haricots verts extra-fins', q: [1.5, 1.5, 'kg'], veg: true },
   { id: 'goug', shop: 'p', aisle: 'Surgelés', name: 'Gougères ou feuilletés apéro', q: [30, 40, 'pièces'],
     trap: 'Vérifie qu’ils sont sans viande (lardons, jambon).' },
-  { id: 'buche', promo: 'Alternative chez Intermarché, jusqu’au 24 déc. : bûche glacée Nestlé 3 chocolats, 540 g, 5,99 € ; bûche pâtissière poire chocolat 6 parts, 13,99 €. Gélatine à vérifier.',
+  { id: 'buche', web: 'Chez Intermarché : bûches glacées Nestlé 540 g à 5,99 € (8 parfums), Adélie citron meringuée à 3,49 €.',
+    promo: 'Alternative chez Intermarché, jusqu’au 24 déc. : bûche glacée Nestlé 3 chocolats, 540 g, 5,99 € ; bûche pâtissière poire chocolat 6 parts, 13,99 €. Gélatine à vérifier.',
     shop: 'p', aisle: 'Surgelés', name: 'Bûches', q: { t: '2 bûches de 6 parts' },
     trap: 'Au moins une sans gélatine, pour la personne végé.', info: 'Pour 10 : 2 bûches de 6 parts.' },
 

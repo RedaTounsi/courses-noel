@@ -3,7 +3,7 @@
    Chaque changement passe par act() : sauvegarde, réaffichage, annulation possible. */
 'use strict';
 
-const APP_VERSION = '1.1.0'; // à changer en même temps que VERSION dans sw.js
+const APP_VERSION = '1.2.0'; // à changer en même temps que VERSION dans sw.js
 const KEY = 'courses-noel-v1';
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -130,6 +130,7 @@ function itemHTML(x) {
     if (x.look) info += `<p><strong>À chercher :</strong> ${esc(x.look)}</p>`;
     if (x.info) info += `<p>${esc(x.info)}</p>`;
     if (x.promo) info += `<p class="promo"><strong>Promo prospectus :</strong> ${esc(x.promo)}</p>`;
+    if (x.web) info += `<p class="web"><strong>Vu sur le site le 22 déc. :</strong> ${esc(x.web)}</p>`;
     if (x.trap) info += `<p class="trap"><strong>Piège :</strong> ${esc(x.trap)}</p>`;
     if (x.note) info += `<p class="note">${esc(x.note)}</p>`;
     if (x.st === 'no') {
@@ -172,7 +173,7 @@ function renderCourses(A) {
   const keep = x => !(S.ui.todo && x.st === 'got') && !(S.ui.veg && !x.veg) && !(S.ui.promo && !x.promo);
   let html = '';
   if (query) {
-    const hit = A.filter(x => plain([x.name, x.brands, x.look, x.aisle, x.note, x.promo].join(' ')).includes(plain(query)) && keep(x));
+    const hit = A.filter(x => plain([x.name, x.brands, x.look, x.aisle, x.note, x.promo, x.web].join(' ')).includes(plain(query)) && keep(x));
     html = Object.keys(SHOPS).map(k => { const L = hit.filter(x => x.shop === k); return L.length ? `<div class="shop-head"><h2>${esc(SHOPS[k].full)}</h2></div>` + groupsHTML(L) : ''; }).join('') ||
       `<div class="empty"><b>Rien trouvé</b>Aucun produit ne correspond à « ${esc(query)} ».</div>`;
   } else {
@@ -259,7 +260,7 @@ function renderMore(A) {
     <div class="card set"><h2>Installer l’app</h2>${installEvt ? '<div class="stack"><button class="btn btn-main" data-act="install">Installer sur cet appareil</button></div>' : ''}
       <h3>iPhone</h3><ol class="steps"><li>Ouvre cette page dans Safari.</li><li>Touche Partager.</li><li>Choisis « Sur l’écran d’accueil ».</li></ol>
       <h3>Android</h3><ol class="steps"><li>Ouvre cette page dans Chrome.</li><li>Touche le menu ⋮.</li><li>Choisis « Installer l’application ».</li></ol></div>
-    <div class="card set"><h2>À propos</h2><p>Version ${APP_VERSION}. Fonctionne hors ligne après la première visite. Stocks des magasins non vérifiés. Les promos viennent des prospectus Intermarché (15 au 24 et 22 au 31 décembre 2026) : à confirmer en rayon, selon ton magasin.</p>
+    <div class="card set"><h2>À propos</h2><p>Version ${APP_VERSION}. Fonctionne hors ligne après la première visite. Stocks des magasins non vérifiés. Les promos viennent des prospectus Intermarché (15 au 24 et 22 au 31 décembre 2026) . Les prix « vus sur le site » ont été relevés sur intermarche.com le 22 décembre 2026 pour le magasin Express Paris. Tout est à confirmer en rayon.</p>
       <div class="stack"><button class="btn" data-act="check-update">Chercher une mise à jour</button></div></div>`;
 }
 

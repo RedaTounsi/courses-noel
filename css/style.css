@@ -138,6 +138,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .info .trap { color: var(--warn); background: var(--warn-bg); padding: 7px 10px; border-radius: 10px; margin-top: 8px; }
 .info .trap strong { color: inherit; }
 .info .promo { color: var(--gold); background: var(--gold-bg); padding: 7px 10px; border-radius: 10px; margin-top: 8px; }
+.info .web { border-left: 3px solid var(--green); padding-left: 9px; margin-top: 8px; }
 .info .promo strong { color: inherit; }
 .chip-promo[aria-pressed=true] { background: #b07a12; border-color: #b07a12; }
 .info .note { color: var(--ink); font-style: italic; border-left: 3px solid var(--gold); padding-left: 9px; margin-top: 8px; }
