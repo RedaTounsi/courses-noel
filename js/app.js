@@ -3,7 +3,7 @@
    Chaque changement passe par act() : sauvegarde, réaffichage, annulation possible. */
 'use strict';
 
-const APP_VERSION = '1.4.0'; // à changer en même temps que VERSION dans sw.js
+const APP_VERSION = '1.5.0'; // à changer en même temps que VERSION dans sw.js
 const KEY = 'courses-noel-v1';
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -42,6 +42,7 @@ let S = fresh();
 let orderRev = 0; // dernière révision de la commande en ligne déjà cochée sur ce téléphone
 try { const d = JSON.parse(localStorage.getItem(KEY)); S = normalize(d); orderRev = (d && d.orderRev) || 0; } catch (e) { /* première visite */ }
 if (orderRev < ORDER_REV) ITEMS.filter(x => x.order).forEach(x => { if (!(S.it[x.id] || {}).st) S.it[x.id] = { ...S.it[x.id], st: 'got' }; });
+if (orderRev && orderRev < 3) S.guests = BASE_GUESTS; // menu revu pour 8 le 23 décembre
 S.orderRev = ORDER_REV;
 let undoSnap = null, query = '', justId = null, toastTimer, installEvt = null, waitingSW = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Sauvegarde impossible sur ce téléphone'); } };
@@ -193,7 +194,11 @@ function renderMenu() {
     (c.time ? `<p class="when">${esc(c.time)}</p>` : '') + `<p>${esc(c.text)}</p>` +
     (c.drink ? `<p class="drink"><strong>À boire :</strong> ${esc(c.drink)}</p>` : '') +
     (c.serve ? `<h3>Préparer et présenter</h3><ol class="steps">${c.serve.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '') +
-    (c.veg ? `<p class="vegline">Végé : ${esc(c.veg)}</p>` : '') + '</div>';
+    (c.veg ? `<p class="vegline">Végé : ${esc(c.veg)}</p>` : '') +
+    (c.recipes || []).map(r => `<details class="recipe"><summary>Recette : ${esc(r.name)}</summary>` +
+      (r.note ? `<p class="when">${esc(r.note)}</p>` : '') +
+      `<h3>Ingrédients</h3><ul class="bullets">${r.ing.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` +
+      `<h3>Étapes</h3><ol class="steps">${r.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>`).join('') + '</div>';
   $('#menu').innerHTML = `<h2 class="lead">Le repas, dans l’ordre</h2><p>Écrit pour ${BASE_GUESTS} convives. La personne végé ne mange ni viande ni poisson ; œufs et produits laitiers lui vont.</p>` +
     MENU.map(course).join('') +
     `<div class="card block"><h2>Les boissons en un coup d’œil</h2><ul class="bullets">${DRINKS.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` +
