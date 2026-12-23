@@ -12,7 +12,7 @@ const ORDER_REV = 5;
 
 const SHOPS = {
   i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Tout est dans le panier en ligne, sauf ce qui n’est pas coché.' },
-  n: { name: 'Magasin bio', full: 'Naturalia ou magasin bio', note: 'Seulement pour ce qui manque chez Intermarché.' },
+  n: { name: 'Bio et primeur', full: 'Naturalia, magasin bio ou primeur', note: 'Ce qui manque chez Intermarché. Chaque variété de champignon qui manque se remplace par le même poids de champignons bruns.' },
   g: { name: 'G20', full: 'G20', note: 'En dépannage.' },
   p: { name: 'Picard', full: 'Picard', note: 'En dépannage, avec un sac isotherme.' },
   j: { name: 'Jour J', full: 'Jour du repas', note: 'À acheter le jour du repas.' }
@@ -58,6 +58,15 @@ const ITEMS = [
     shop: 'i', aisle: 'Apéro', name: 'Mâche', q: { t: '2 sachets' }, veg: true, info: 'Pour les toasts, les feuilletés au chèvre et le fromage.' },
   { id: 'faux', shop: 'n', aisle: 'À trouver ici', name: 'Faux foie gras', q: { t: '1 pot' }, veg: true,
     info: 'Pour les toasts végé : celui que vous aimez bien, chez Naturalia.' },
+  { id: 'shii', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Shiitakés frais', q: { t: 'Environ 400 g' }, veg: true,
+    info: 'Les plus parfumés, presque fumés. Primeur, magasin bio ou épicerie asiatique.' },
+  { id: 'porto', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Portobellos', q: { t: 'Environ 400 g' }, veg: true,
+    info: 'De gros champignons de Paris à maturité, charnus. S’il n’y en a pas, les champignons bruns en plus font l’affaire.' },
+  { id: 'pleu', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Pleurotes', q: { t: 'Environ 400 g' }, veg: true,
+    info: 'Texture tendre. À déchirer à la main plutôt qu’à couper.' },
+  { id: 'giro', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Girolles', q: { t: '150 à 200 g' }, veg: true, opt: true,
+    web: 'Chez Intermarché en ligne : seulement en bocal (girolles des bois Borde 305 g, 6,29 €), pas dans le panier.',
+    info: 'L’option « élégante » de la recette. Hors saison en décembre : fraîches, elles seront rares et chères. À poêler à part et à ajouter à la toute fin.' },
   { id: 'fauxsaumon', web: 'Aucun saumon végétal chez Intermarché en ligne.',
     shop: 'n', aisle: 'À trouver ici', name: 'Faux saumon fumé (végétal)', q: { t: '1 paquet' }, veg: true,
     info: 'Pour les blinis végé. Sinon : blinis crème et aneth avec un zeste de citron.' },
@@ -75,10 +84,10 @@ const ITEMS = [
     info: '2 pour lier la farce du Wellington, 1 pour dorer les feuilletés au chèvre.' },
 
   // ——— Les deux plats ———
-  { id: 'champ', order: '6 × champignons bruns de Paris 400 g (2,49 €)',
-    web: 'Ni shiitakés ni pleurotes en ligne : uniquement des champignons bruns de Paris.',
-    shop: 'i', aisle: 'Plats : légumes', name: 'Champignons', q: { t: '2,4 kg (6 barquettes)' }, veg: true,
-    info: '2 kg pour le bourguignon, 220 g pour le Wellington. Si tu passes devant un primeur, ajoute quelques shiitakés ou pleurotes au bourguignon.' },
+  { id: 'champ', order: '4 × champignons bruns de Paris 400 g (2,49 €)',
+    web: 'Ni shiitakés, ni portobellos, ni pleurotes, ni girolles fraîches en ligne : uniquement des champignons bruns de Paris.',
+    shop: 'i', aisle: 'Plats : légumes', name: 'Champignons bruns de Paris', q: { t: '1,6 kg (4 barquettes)' }, veg: true,
+    info: '800 g pour le bourguignon, 220 g pour le Wellington. Le reste (environ 580 g) sert de marge si une des autres variétés manque.' },
   { id: 'carottes', order: '1 × carottes bio, filet de 1 kg (2,29 €)',
     shop: 'i', aisle: 'Plats : légumes', name: 'Carottes', q: { t: '8 (1 kg)' }, veg: true, info: '6 pour le bourguignon, 2 pour le Wellington.' },
   { id: 'echal', order: '1 filet de 500 g (1,19 €) + 100 g en vrac (0,32 €)',
@@ -202,7 +211,8 @@ const MENU = [
         ] },
       { name: 'Bourguignon de champignons', note: 'Recette pour 4 doublée pour 8. Il te faut une cocotte d’au moins 6 litres, ou deux cocottes.',
         ing: [
-          '2 kg de champignons, en lamelles ou en cubes',
+          '2 kg de champignons mélangés, en lamelles ou en cubes : 800 g de champignons bruns de Paris, 400 g de shiitakés, 400 g de portobellos, 400 g de pleurotes (la recette cite ces quatre variétés, la répartition est une proposition)',
+          'En option : 150 à 200 g de girolles, poêlées à part et ajoutées à la toute fin',
           '6 carottes en rondelles',
           '20 échalotes coupées en deux ou en quatre',
           '6 gousses d’ail hachées',
@@ -216,7 +226,7 @@ const MENU = [
           'Sel, poivre'
         ],
         steps: [
-          'Fais dorer les champignons dans une partie du beurre, à feu assez vif, en 4 ou 5 fois : s’ils sont trop serrés, ils rendent leur eau au lieu de dorer. C’est l’étape longue, compte 30 min.',
+          'Fais dorer les champignons dans une partie du beurre, à feu assez vif, variété par variété, en 4 ou 5 fois : s’ils sont trop serrés, ils rendent leur eau au lieu de dorer. C’est l’étape longue, compte 30 min.',
           'Réserve-les dans un saladier, sale et poivre.',
           'Dans la même cocotte, fais revenir les carottes et les échalotes dans le reste du beurre. Ajoute l’ail au bout de 5 min.',
           'Ajoute la farine et le concentré de tomate, mélange bien. Verse le vin et laisse frémir 2 min.',
