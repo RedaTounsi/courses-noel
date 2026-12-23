@@ -8,7 +8,7 @@
 
 const BASE_GUESTS = 8;
 /* À augmenter quand la commande en ligne change : l'app recoche alors les produits commandés. */
-const ORDER_REV = 4;
+const ORDER_REV = 5;
 
 const SHOPS = {
   i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Tout est dans le panier en ligne, sauf ce qui n’est pas coché.' },
@@ -49,6 +49,9 @@ const ITEMS = [
     shop: 'i', aisle: 'Apéro', name: 'Foie gras de canard entier mi-cuit', q: { t: '2 pochons de 180 g' },
     info: 'En toasts : compte 10 à 15 g par toast, soit 25 à 30 toasts avec les 2 pochons. Un seul pochon suffit si vous voulez alléger.',
     trap: '« Bloc » = reconstitué. E250 (nitrite) à éviter.' },
+  { id: 'toasts', order: '1 × Jacquet Les Toasts pour foie gras, briochés et nature, 500 g (2,96 €)',
+    shop: 'i', aisle: 'Apéro', name: 'Toasts pour foie gras', q: { t: '1 sachet de 500 g' }, veg: true,
+    info: 'Petits toasts tout prêts, moitié briochés, moitié nature. Aussi pour les toasts au faux foie gras.' },
   { id: 'figue', order: '1 × chutney doux de figue Albert Ménès 220 g (4,79 €)',
     shop: 'i', aisle: 'Apéro', name: 'Chutney de figue', q: { t: '1 pot' }, veg: true, info: 'Sous le foie gras et sous le faux foie gras.' },
   { id: 'mache', order: '2 × mâche Florette 125 g (2,05 €)',
@@ -103,14 +106,14 @@ const ITEMS = [
   { id: 'herbes', order: 'Romarin de Provence en branche (1,82 €), bouquets garnis thym et laurier (1,34 €)',
     web: 'Pas d’herbes fraîches ni de sauge en ligne : herbes séchées.',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Thym, romarin, laurier', q: { t: '1 de chaque' }, veg: true,
-    info: 'Le thym en flacon n’est plus dans le panier : celui des bouquets garnis suffit, ou celui du placard. Pas de sauge en ligne : le Wellington se fait sans.' },
+    info: 'Le thym, vous l’avez déjà. Pas de sauge en ligne : le Wellington se fait sans.' },
   { id: 'pois', order: '1 × pois chiches Saint Eloi, boîte de 400 g (265 g égoutté) (0,76 €)',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Pois chiches', q: { t: '1 boîte de 400 g' }, veg: true, info: 'Wellington.' },
   { id: 'chapelure', order: '1 × chapelure dorée Tipiak 250 g (0,69 €)',
     web: 'Pas de panko en ligne : chapelure classique.',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Chapelure', q: { t: '1 boîte' }, veg: true, info: 'Wellington : environ 30 g, plus si la farce est trop humide.' },
   { id: 'placard', shop: 'i', aisle: 'À vérifier dans les placards', name: 'Farine, huile d’olive, sel, poivre, film alimentaire', q: { t: 'Un peu de chaque' }, veg: true,
-    info: 'Pas dans le panier. Farine : 4 c. à s. pour le bourguignon. Film alimentaire : pour rouler la farce du Wellington. Déjà à la maison d’après vous : sauce soja, concentré de tomate, muscade, mayonnaise, papier cuisson, serviettes.' },
+    info: 'Pas dans le panier. Farine : 4 c. à s. pour le bourguignon. Film alimentaire : pour rouler la farce du Wellington. Déjà à la maison d’après vous : sauce soja, concentré de tomate, muscade, thym, mayonnaise, papier cuisson, serviettes, sacs poubelle.' },
 
   // ——— Fromages et dessert ———
   { id: 'from', order: '1 × comté 24 mois AOP 200 g (5,99 €), 1 × roquefort Société Caves Baragnaudes 150 g (4,79 €), 1 × brie de Meaux AOP au lait cru 200 g (3,44 €)',
@@ -137,8 +140,8 @@ const ITEMS = [
 
 
   // ——— Jour du repas ———
-  { id: 'pain', shop: 'j', aisle: 'Boulangerie', name: 'Baguettes', q: [3, 4, ''], veg: true,
-    info: 'Pour les toasts de l’apéro, les rillettes et les fromages. À réserver la veille si possible.' }
+  { id: 'pain', shop: 'j', aisle: 'Boulangerie', name: 'Baguettes', q: [2, 3, ''], veg: true,
+    info: 'Pour les rillettes et les fromages. À réserver la veille si possible.' }
 ];
 
 /* Le déroulé du repas : quoi servir, avec quoi, et comment le présenter.
@@ -149,8 +152,8 @@ const MENU = [
     text: 'Blinis au saumon, crème et aneth. Crevettes mayonnaise. Toasts de foie gras sur chutney de figue et mâche.',
     drink: 'Champagne Nicolas Feuillatte bien frais (2 bouteilles, environ 12 flûtes). Jus de pomme et eau pétillante pour ceux qui ne boivent pas d’alcool.',
     serve: [
-      'Foie gras : sors-le du frigo 15 min avant. Tranche-le avec un couteau passé sous l’eau chaude et essuyé entre chaque tranche, puis recoupe à la taille des toasts.',
-      'Toasts : de fines tranches de baguette grillées au dernier moment. Sur chacune : une pointe de chutney de figue, 2 ou 3 feuilles de mâche, le foie gras par-dessus, un tour de poivre.',
+      'Foie gras : sors-le du frigo 15 min avant. Tranche-le avec un couteau passé sous l’eau chaude et essuyé entre chaque tranche, puis recoupe à la taille des toasts. Garnis-les au dernier moment pour qu’ils restent croustillants.',
+      'Toasts : les petits toasts Jacquet tout prêts, passés 1 à 2 min au grille-pain ou au four pour les tiédir. Sur chacun : une pointe de chutney de figue, 2 ou 3 feuilles de mâche, le foie gras par-dessus, un tour de poivre.',
       'Blinis : 2 à 3 min au four ou au grille-pain, juste tièdes. Laisse-les refroidir une minute avant de garnir, sinon la crème coule.',
       'Sur chaque blini : un tiers de tranche de saumon, une petite cuillère de crème épaisse, une pincée d’aneth, quelques gouttes de citron.',
       'Crevettes : dans un bol, la mayonnaise et des quartiers de citron à côté, avec des piques.'
