@@ -3,7 +3,7 @@
    Aucun stock ici : rien n'a été vérifié en magasin. Les seuls prix sont ceux des
    prospectus Intermarché du 15 au 24 et du 22 au 31 décembre 2026 (champ promo)
    et ceux relevés sur intermarche.com les 22 et 23 décembre 2026, magasin Express Paris (champs web et order).
-   Le champ order décrit ce qui est dans le panier en ligne Intermarché au 23 décembre. */
+   Le champ order décrit la commande en ligne Intermarché validée le 23 décembre (39 produits, 323,15 €). */
 'use strict';
 
 const BASE_GUESTS = 8;
@@ -11,7 +11,7 @@ const BASE_GUESTS = 8;
 const ORDER_REV = 5;
 
 const SHOPS = {
-  i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Tout est dans le panier en ligne, sauf ce qui n’est pas coché.' },
+  i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Commande en ligne validée le 23 décembre (39 produits, 323,15 €). Seul ce qui n’est pas coché reste à trouver.' },
   n: { name: 'Bio et primeur', full: 'Naturalia, magasin bio ou primeur', note: 'Ce qui manque chez Intermarché. Chaque variété de champignon qui manque se remplace par le même poids de champignons bruns.' },
   g: { name: 'G20', full: 'G20', note: 'En dépannage.' },
   p: { name: 'Picard', full: 'Picard', note: 'En dépannage, avec un sac isotherme.' },
@@ -65,7 +65,6 @@ const ITEMS = [
   { id: 'pleu', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Pleurotes', q: { t: 'Environ 400 g' }, veg: true,
     info: 'Texture tendre. À déchirer à la main plutôt qu’à couper.' },
   { id: 'giro', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Girolles', q: { t: '150 à 200 g' }, veg: true, opt: true,
-    web: 'Chez Intermarché en ligne : seulement en bocal (girolles des bois Borde 305 g, 6,29 €), pas dans le panier.',
     info: 'L’option « élégante » de la recette. Hors saison en décembre : fraîches, elles seront rares et chères. À poêler à part et à ajouter à la toute fin.' },
   { id: 'fauxsaumon', web: 'Aucun saumon végétal chez Intermarché en ligne.',
     shop: 'n', aisle: 'À trouver ici', name: 'Faux saumon fumé (végétal)', q: { t: '1 paquet' }, veg: true,
@@ -93,11 +92,11 @@ const ITEMS = [
   { id: 'echal', order: '1 filet de 500 g (1,19 €) + 100 g en vrac (0,32 €)',
     shop: 'i', aisle: 'Plats : légumes', name: 'Échalotes', q: { t: '21 (environ 600 g)' }, veg: true,
     info: '20 pour le bourguignon, 1 pour les épinards du Wellington.' },
-  { id: 'ail', order: '150 g en vrac, soit 1 à 2 têtes (1,50 €)',
+  { id: 'ail', order: '150 g en vrac, soit 1 à 2 têtes (2,24 €)',
     shop: 'i', aisle: 'Plats : légumes', name: 'Ail', q: { t: '10 gousses' }, veg: true, info: '6 pour le bourguignon, 4 pour le Wellington.' },
   { id: 'oignon', order: '1 oignon jaune en vrac (0,41 €)',
     shop: 'i', aisle: 'Plats : légumes', name: 'Oignon jaune', q: { t: '1 petit' }, veg: true, info: 'Wellington.' },
-  { id: 'celeri', order: '2 tiges de céleri branche en vrac (0,33 €)',
+  { id: 'celeri', order: '2 tiges de céleri branche en vrac (0,66 €)',
     shop: 'i', aisle: 'Plats : légumes', name: 'Céleri branche', q: { t: '2 tiges' }, veg: true, info: 'Wellington.' },
   { id: 'epin', order: '1 × épinards feuilles Bonduelle surgelés 750 g (2,45 €)',
     web: 'Pas de jeunes pousses fraîches en quantité en ligne : épinards en feuilles surgelés.',
