@@ -8,7 +8,7 @@
 
 const BASE_GUESTS = 8;
 /* À augmenter quand la commande en ligne change : l'app recoche alors les produits commandés. */
-const ORDER_REV = 3;
+const ORDER_REV = 4;
 
 const SHOPS = {
   i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Tout est dans le panier en ligne, sauf ce qui n’est pas coché.' },
@@ -42,8 +42,6 @@ const ITEMS = [
   { id: 'crev', order: '4 × crevettes décortiquées cuites bio Intermarché 100 g (3,99 €)',
     shop: 'i', aisle: 'Apéro', name: 'Crevettes décortiquées cuites', q: [400, 400, 'g'],
     info: 'Déjà décortiquées : rien à préparer.' },
-  { id: 'mayo', order: '1 × mayonnaise de Dijon Amora 235 g (1,83 €)',
-    shop: 'i', aisle: 'Apéro', name: 'Mayonnaise', q: { t: '1 pot' }, info: 'Pour les crevettes.' },
   { id: 'citron', order: '1 filet de 4 citrons bio (1,99 €)',
     shop: 'i', aisle: 'Apéro', name: 'Citrons', q: { t: '4' }, veg: true, info: 'Pour le saumon et les crevettes.' },
   { id: 'foie', order: '2 × Delpeyrat entier mi-cuit IGP 180 g (26,90 € pièce)',
@@ -52,12 +50,11 @@ const ITEMS = [
     info: 'En toasts : compte 10 à 15 g par toast, soit 25 à 30 toasts avec les 2 pochons. Un seul pochon suffit si vous voulez alléger.',
     trap: '« Bloc » = reconstitué. E250 (nitrite) à éviter.' },
   { id: 'figue', order: '1 × chutney doux de figue Albert Ménès 220 g (4,79 €)',
-    shop: 'i', aisle: 'Apéro', name: 'Chutney de figue', q: { t: '1 pot' }, veg: true, info: 'Sous le foie gras et sous la terrine végétale.' },
+    shop: 'i', aisle: 'Apéro', name: 'Chutney de figue', q: { t: '1 pot' }, veg: true, info: 'Sous le foie gras et sous le faux foie gras.' },
   { id: 'mache', order: '2 × mâche Florette 125 g (2,05 €)',
     shop: 'i', aisle: 'Apéro', name: 'Mâche', q: { t: '2 sachets' }, veg: true, info: 'Pour les toasts, les feuilletés au chèvre et le fromage.' },
-  { id: 'faux', order: '1 × terrine végétale forestière bio Bjorg 125 g (2,34 €)',
-    shop: 'i', aisle: 'Apéro', name: 'Terrine végétale (faux foie gras)', q: { t: '1 pot' }, veg: true,
-    info: 'Pour les toasts végé. Un vrai faux gras (Gaia, Tartex) se trouve en magasin bio.' },
+  { id: 'faux', shop: 'n', aisle: 'À trouver ici', name: 'Faux foie gras', q: { t: '1 pot' }, veg: true,
+    info: 'Pour les toasts végé : celui que vous aimez bien, chez Naturalia.' },
   { id: 'fauxsaumon', web: 'Aucun saumon végétal chez Intermarché en ligne.',
     shop: 'n', aisle: 'À trouver ici', name: 'Faux saumon fumé (végétal)', q: { t: '1 paquet' }, veg: true,
     info: 'Pour les blinis végé. Sinon : blinis crème et aneth avec un zeste de citron.' },
@@ -103,27 +100,17 @@ const ITEMS = [
   { id: 'bouil', order: '1 × bouillon cubes bio légumes Maggi, 8 cubes (1,95 €)',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Bouillon de légumes', q: { t: '1 boîte de cubes' }, veg: true,
     info: '70 cl de bouillon pour le bourguignon, 1 cube émietté dans le Wellington.' },
-  { id: 'tomate', order: '1 × double concentré de tomates bio Mutti, tube de 185 g (2,02 €)',
-    shop: 'i', aisle: 'Plats : épicerie', name: 'Concentré de tomate', q: { t: '1 tube' }, veg: true, info: '2 c. à s. dans chaque plat.' },
-  { id: 'soja', order: '1 × sauce soja salée Kikkoman 250 ml (5,04 €)',
-    shop: 'i', aisle: 'Plats : épicerie', name: 'Sauce soja', q: { t: '1 bouteille' }, veg: true, info: '2 c. à s. pour le bourguignon, 1 pour le Wellington.' },
-  { id: 'herbes', order: 'Thym Ducros (1,84 €), romarin de Provence en branche (1,82 €), bouquets garnis thym et laurier (1,34 €)',
+  { id: 'herbes', order: 'Romarin de Provence en branche (1,82 €), bouquets garnis thym et laurier (1,34 €)',
     web: 'Pas d’herbes fraîches ni de sauge en ligne : herbes séchées.',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Thym, romarin, laurier', q: { t: '1 de chaque' }, veg: true,
-    info: 'La sauge du Wellington n’existe pas en ligne : la recette marche sans.' },
-  { id: 'muscade', order: '1 × muscade moulue Ducros (2,67 €)',
-    shop: 'i', aisle: 'Plats : épicerie', name: 'Muscade', q: { t: '1 flacon' }, veg: true, info: 'Une pincée dans les épinards du Wellington.' },
+    info: 'Le thym en flacon n’est plus dans le panier : celui des bouquets garnis suffit, ou celui du placard. Pas de sauge en ligne : le Wellington se fait sans.' },
   { id: 'pois', order: '1 × pois chiches Saint Eloi, boîte de 400 g (265 g égoutté) (0,76 €)',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Pois chiches', q: { t: '1 boîte de 400 g' }, veg: true, info: 'Wellington.' },
   { id: 'chapelure', order: '1 × chapelure dorée Tipiak 250 g (0,69 €)',
     web: 'Pas de panko en ligne : chapelure classique.',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Chapelure', q: { t: '1 boîte' }, veg: true, info: 'Wellington : environ 30 g, plus si la farce est trop humide.' },
-  { id: 'tournesol', order: '1 × pépites de tournesol Le Vieux Bistrot 100 g (2,37 €)',
-    shop: 'i', aisle: 'Plats : épicerie', name: 'Graines de tournesol', q: { t: '90 g' }, veg: true,
-    info: 'Remplacent les 90 g de noix de la recette du Wellington (allergie).',
-    trap: 'Lis le sachet : si elles sont salées, sale moins la farce. Vérifie aussi la mention « traces de fruits à coque ».' },
   { id: 'placard', shop: 'i', aisle: 'À vérifier dans les placards', name: 'Farine, huile d’olive, sel, poivre, film alimentaire', q: { t: 'Un peu de chaque' }, veg: true,
-    info: 'Pas dans le panier. Farine : 4 c. à s. pour le bourguignon. Film alimentaire : pour rouler la farce du Wellington.' },
+    info: 'Pas dans le panier. Farine : 4 c. à s. pour le bourguignon. Film alimentaire : pour rouler la farce du Wellington. Déjà à la maison d’après vous : sauce soja, concentré de tomate, muscade, mayonnaise, papier cuisson, serviettes.' },
 
   // ——— Fromages et dessert ———
   { id: 'from', order: '1 × comté 24 mois AOP 200 g (5,99 €), 1 × roquefort Société Caves Baragnaudes 150 g (4,79 €), 1 × brie de Meaux AOP au lait cru 200 g (3,44 €)',
@@ -145,18 +132,9 @@ const ITEMS = [
     shop: 'i', aisle: 'Boissons', name: 'Champagne', q: { t: '2 bouteilles' } },
   { id: 'vin', order: '3 × Bourgogne Hautes-Côtes-de-Beaune rouge Pierre de Chaume (14,12 €), 1 × Bourgogne Chardonnay blanc Expert Club (7,17 €)',
     shop: 'i', aisle: 'Boissons', name: 'Vin de Bourgogne', q: { t: '3 rouges, 1 blanc' } },
-  { id: 'eau', order: '6 × San Pellegrino 1 l (3,93 € le pack), 2 × pur jus de pomme bio Ethiquable 1 l (3,89 €)',
-    shop: 'i', aisle: 'Boissons', name: 'Eau pétillante et jus', q: { t: '6 l d’eau pétillante, 2 l de jus' }, info: 'Eau plate : celle du robinet, en carafe.' },
+  { id: 'eau', order: '1 × San Pellegrino 1 l (0,65 €), 2 × pur jus de pomme bio Ethiquable 1 l (3,89 €)',
+    shop: 'i', aisle: 'Boissons', name: 'Eau pétillante et jus', q: { t: '1 l d’eau pétillante, 2 l de jus' }, info: 'Eau plate : celle du robinet, en carafe.' },
 
-  // ——— Table et cuisine ———
-  { id: 'serv', order: '1 × 20 serviettes 3 plis Decorata argent et or (1,99 €)',
-    shop: 'i', aisle: 'Table et cuisine', name: 'Serviettes', q: { t: '1 paquet' } },
-  { id: 'papier', order: '1 × papier cuisson Albal, 16 feuilles (2,77 €)',
-    shop: 'i', aisle: 'Table et cuisine', name: 'Papier cuisson', q: { t: '1 boîte' } },
-  { id: 'sacs', order: '1 × 10 sacs poubelle 50 l Alfapac (4,33 €)',
-    shop: 'i', aisle: 'Table et cuisine', name: 'Sacs poubelle', q: { t: '1 rouleau' } },
-  { id: 'boug', order: '1 × 10 bougies rouges (3,91 €)',
-    shop: 'i', aisle: 'Table et cuisine', name: 'Bougies', q: { t: '1 boîte' } },
 
   // ——— Jour du repas ———
   { id: 'pain', shop: 'j', aisle: 'Boulangerie', name: 'Baguettes', q: [3, 4, ''], veg: true,
@@ -169,7 +147,7 @@ const ITEMS = [
 const MENU = [
   { title: 'Apéro', time: 'Environ 45 min, debout ou au salon',
     text: 'Blinis au saumon, crème et aneth. Crevettes mayonnaise. Toasts de foie gras sur chutney de figue et mâche.',
-    drink: 'Champagne Nicolas Feuillatte bien frais (2 bouteilles, environ 12 flûtes). Eau pétillante et jus de pomme pour ceux qui ne boivent pas d’alcool.',
+    drink: 'Champagne Nicolas Feuillatte bien frais (2 bouteilles, environ 12 flûtes). Jus de pomme et eau pétillante pour ceux qui ne boivent pas d’alcool.',
     serve: [
       'Foie gras : sors-le du frigo 15 min avant. Tranche-le avec un couteau passé sous l’eau chaude et essuyé entre chaque tranche, puis recoupe à la taille des toasts.',
       'Toasts : de fines tranches de baguette grillées au dernier moment. Sur chacune : une pointe de chutney de figue, 2 ou 3 feuilles de mâche, le foie gras par-dessus, un tour de poivre.',
@@ -177,7 +155,7 @@ const MENU = [
       'Sur chaque blini : un tiers de tranche de saumon, une petite cuillère de crème épaisse, une pincée d’aneth, quelques gouttes de citron.',
       'Crevettes : dans un bol, la mayonnaise et des quartiers de citron à côté, avec des piques.'
     ],
-    veg: 'Blinis au faux saumon avec crème et aneth, et toasts de terrine végétale sur chutney et mâche. Dresse-les sur une assiette à part, pour ne pas les mélanger avec le saumon et le foie gras.' },
+    veg: 'Blinis au faux saumon avec crème et aneth, et toasts de faux foie gras sur chutney et mâche. Dresse-les sur une assiette à part, pour ne pas les mélanger avec le saumon et le foie gras.' },
   { title: 'Entrée', time: 'À table. Les feuilletés cuisent pendant l’apéro',
     text: 'Feuilletés au chèvre chaud, rillettes de maman.',
     drink: 'Bourgogne blanc bien frais : il va très bien avec le chèvre chaud.',
@@ -198,11 +176,11 @@ const MENU = [
       'Dans chaque assiette : une tranche de Wellington, une cuillère de purée, le bourguignon à côté ou sur la purée, jamais sur la pâte (elle ramollit).'
     ],
     recipes: [
-      { name: 'Wellington végétarien', note: 'Quantités de la recette, inchangées : 1 Wellington, 8 tranches. Trois adaptations : graines de tournesol à la place des noix (allergie), 2 œufs à la place des « œufs de lin », beurre classique à la place du beurre végétal.',
+      { name: 'Wellington végétarien', note: 'Quantités de la recette, inchangées : 1 Wellington, 8 tranches. Trois adaptations : sans les 90 g de noix (allergie), sans rien à la place ; 2 œufs à la place des « œufs de lin », beurre classique à la place du beurre végétal.',
         ing: [
           'Légumes : 2 c. à s. d’huile d’olive, 1 petit oignon, 2 carottes, 2 tiges de céleri, le tout en petits dés ; 3 grosses gousses d’ail hachées',
           '1 c. à c. de thym et 1 de romarin (plus 1 de sauge si tu en as), sel, poivre',
-          '220 g de champignons mixés, 90 g de graines de tournesol mixées',
+          '220 g de champignons mixés',
           '2 c. à s. de concentré de tomate, 1 c. à s. de sauce soja, 1 cube de bouillon de légumes',
           'Liant : 400 g de pois chiches (1 boîte) égouttés et écrasés, environ 30 g de chapelure, 2 œufs battus',
           'Épinards : 1 c. à s. de beurre, 1 c. à s. d’huile d’olive, 1 échalote, 1 gousse d’ail, 350 g de pousses fraîches (ou 300 g de surgelés), 1 pincée de muscade',
@@ -210,9 +188,9 @@ const MENU = [
         ],
         steps: [
           'Fais suer l’oignon, le céleri, les carottes et l’ail dans l’huile, 8 min à feu moyen.',
-          'Ajoute les champignons et les graines mixés. Fais revenir 10 min, jusqu’à ce que l’eau soit évaporée.',
+          'Ajoute les champignons mixés. Fais revenir 10 min, jusqu’à ce que l’eau soit évaporée.',
           'Ajoute les herbes, 1 à 2 min. Puis la sauce soja, le concentré de tomate et le cube émietté, encore 1 min. Laisse refroidir.',
-          'Mélange avec les pois chiches écrasés, la chapelure, les œufs, sel et poivre. Si c’est trop humide, rajoute de la chapelure.',
+          'Mélange avec les pois chiches écrasés, la chapelure, les œufs, sel et poivre. Sans les noix, la farce est un peu plus humide : rajoute de la chapelure jusqu’à ce qu’elle se tienne.',
           'Avec du film alimentaire, forme un boudin bien serré. Au frigo jusqu’au montage (la veille, c’est parfait).',
           'Épinards : fais revenir l’échalote et l’ail dans le beurre et l’huile, ajoute les épinards et la muscade. Quand ils sont tombés, presse-les pour sortir toute l’eau.',
           'Déroule la pâte, étale les épinards, pose le boudin sans son film. Roule serré, coupe ce qui dépasse et soude les bouts.',
@@ -267,14 +245,14 @@ const DRINKS = [
   'Bourgogne blanc : 1 bouteille, avec l’entrée au chèvre.',
   'Bourgogne rouge : 3 bouteilles, avec le plat et les fromages.',
   'Pinot noir Expert Club : 1 bouteille, pour la cuisson du bourguignon, pas pour la table.',
-  'Sans alcool : 6 l d’eau pétillante, 2 l de jus de pomme, eau du robinet en carafe.',
+  'Sans alcool : 1 l d’eau pétillante, 2 l de jus de pomme, eau du robinet en carafe.',
   'Au frais dès la veille : champagne, vin blanc, eau pétillante, jus.'
 ];
 
 const TO_CONFIRM = [
   'La date du repas : le 24 ou le 25.',
   'Le nombre de convives : 7 ou 8. Tout est compté pour 8.',
-  'Les allergies des invités. Les noix du Wellington sont remplacées par des graines de tournesol (allergie de l’hôte). Il reste : lait, œuf, gluten, poisson, crustacés, soja, céleri, et les noisettes des Ferrero Rocher.',
+  'Les allergies des invités. Le Wellington est fait sans noix (allergie de l’hôte). Il reste : lait, œuf, gluten, poisson, crustacés, soja, céleri, et les noisettes des Ferrero Rocher.',
   'Présure animale : le chèvre des feuilletés et les fromages du plateau en contiennent sans doute. À demander à la personne végé.'
 ];
 
