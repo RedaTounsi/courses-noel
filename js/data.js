@@ -15,7 +15,7 @@ const SHOPS = {
   n: { name: 'Bio et primeur', full: 'Naturalia, magasin bio ou primeur', note: 'Ce qui manque chez Intermarché. Chaque variété de champignon qui manque se remplace par le même poids de champignons bruns.' },
   g: { name: 'G20', full: 'G20', note: 'En dépannage.' },
   p: { name: 'Picard', full: 'Picard', note: 'En dépannage, avec un sac isotherme.' },
-  j: { name: 'Jour J', full: 'Jour du repas', note: 'À acheter le jour du repas.' }
+  j: { name: 'Jour J', full: 'Jour du repas, le 25 décembre', note: 'À acheter le jour du repas, le 25.' }
 };
 /* Magasins vers lesquels on peut reporter un produit introuvable. */
 const MOVE_TO = ['i', 'n', 'g', 'p'];
@@ -264,7 +264,6 @@ const DRINKS = [
 ];
 
 const TO_CONFIRM = [
-  'La date du repas : le 24 ou le 25.',
   'Le nombre de convives : 7 ou 8. Tout est compté pour 8.',
   'Les allergies des invités. Le Wellington est fait sans noix (allergie de l’hôte). Il reste : lait, œuf, gluten, poisson, crustacés, soja, céleri, et les noisettes des Ferrero Rocher.',
   'Présure animale : le chèvre des feuilletés et les fromages du plateau en contiennent sans doute. À demander à la personne végé.'
@@ -286,13 +285,13 @@ const PREP = [
     { id: 'a5', t: 'Vérifier la cocotte : au moins 6 litres pour le bourguignon, sinon en prévoir deux' },
     { id: 'a2', t: 'Demander leurs allergies aux invités' }
   ] },
-  { id: 'eve', title: 'La veille', sub: 'Le plus gros du travail', tasks: [
+  { id: 'eve', title: 'La veille', sub: 'Le 24 décembre : le plus gros du travail', tasks: [
     { id: 'b1', t: 'Bourguignon : le faire en entier (recette dans l’onglet Menu). Réchauffé, il est encore meilleur', timers: [[30, 'Bourguignon qui mijote']] },
     { id: 'b2', t: 'Wellington : cuire la farce, former le boudin dans du film, au frigo' },
     { id: 'b3', t: 'Wellington : décongeler, cuire et bien essorer les épinards, au frigo' },
     { id: 'b4', t: 'Mettre les boissons au frais, réserver le pain' }
   ] },
-  { id: 'day', title: 'Le jour du repas', sub: 'Dans l’ordre', tasks: [
+  { id: 'day', title: 'Le jour du repas', sub: 'Le 25 décembre, dans l’ordre', tasks: [
     { id: 'c1', t: 'Acheter le pain, dresser la table' },
     { id: 'c0', t: 'Vérifier que champagne, vin blanc, eau pétillante et jus sont au frais' },
     { id: 'c2', t: 'Monter le Wellington : épinards, boudin, rouler, souder, beurre fondu. Au frigo' },

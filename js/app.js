@@ -3,7 +3,7 @@
    Chaque changement passe par act() : sauvegarde, réaffichage, annulation possible. */
 'use strict';
 
-const APP_VERSION = '1.6.0'; // à changer en même temps que VERSION dans sw.js
+const APP_VERSION = '1.6.1'; // à changer en même temps que VERSION dans sw.js
 const KEY = 'courses-noel-v1';
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
