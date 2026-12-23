@@ -8,10 +8,10 @@
 
 const BASE_GUESTS = 8;
 /* À augmenter quand la commande en ligne change : l'app recoche alors les produits commandés. */
-const ORDER_REV = 5;
+const ORDER_REV = 6;
 
 const SHOPS = {
-  i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Commande en ligne validée le 23 décembre (39 produits, 323,15 €). Seul ce qui n’est pas coché reste à trouver.' },
+  i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Commande livrée le 23 décembre (283,98 € payés). 8 produits manquaient à la livraison : ils sont décochés ici, à acheter en magasin.' },
   n: { name: 'Bio et primeur', full: 'Naturalia, magasin bio ou primeur', note: 'Ce qui manque chez Intermarché. Chaque variété de champignon qui manque se remplace par le même poids de champignons bruns.' },
   g: { name: 'G20', full: 'G20', note: 'En dépannage.' },
   p: { name: 'Picard', full: 'Picard', note: 'En dépannage, avec un sac isotherme.' },
@@ -24,11 +24,11 @@ const MOVE_TO = ['i', 'n', 'g', 'p'];
    Unités : 'g', 'kg', 'cl', ou un nom au pluriel (ou '') pour ce qui se compte. */
 const ITEMS = [
   // ——— Apéro ———
-  { id: 'saumon', order: '2 × Labeyrie Le Norvège 5 tranches (9,29 €)',
+  { id: 'saumon',
     promo: 'Labeyrie MSC sauvage, 6 tranches (185 g) : 7,39 € au lieu de 11,20 €, jusqu’au 24 déc.',
     shop: 'i', aisle: 'Apéro', name: 'Saumon fumé', q: [10, 10, 'tranches'],
     brands: 'Labeyrie « Le Norvège » (valeur sûre)',
-    info: 'Chaque tranche coupée en 3 : une trentaine de blinis.' },
+    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Chaque tranche coupée en 3 : une trentaine de blinis.' },
   { id: 'blinis', order: '2 × Blini apéro x25 (2,28 €)',
     promo: '-68 % sur le 2e produit L’Atelier Blini (le moins cher des deux), jusqu’au 31 déc.',
     shop: 'i', aisle: 'Apéro', name: 'Blinis', q: [50, 50, 'petits'], brands: 'Blini',
@@ -52,8 +52,7 @@ const ITEMS = [
   { id: 'toasts', order: '1 × Jacquet Les Toasts pour foie gras, briochés et nature, 500 g (2,96 €)',
     shop: 'i', aisle: 'Apéro', name: 'Toasts pour foie gras', q: { t: '1 sachet de 500 g' }, veg: true,
     info: 'Petits toasts tout prêts, moitié briochés, moitié nature. Aussi pour les toasts au faux foie gras.' },
-  { id: 'figue', order: '1 × chutney doux de figue Albert Ménès 220 g (4,79 €)',
-    shop: 'i', aisle: 'Apéro', name: 'Chutney de figue', q: { t: '1 pot' }, veg: true, info: 'Sous le foie gras et sous le faux foie gras.' },
+  { id: 'figue', shop: 'i', aisle: 'Apéro', name: 'Chutney de figue', q: { t: '1 pot' }, veg: true, info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Sous le foie gras et sous le faux foie gras.' },
   { id: 'mache', order: '2 × mâche Florette 125 g (2,05 €)',
     shop: 'i', aisle: 'Apéro', name: 'Mâche', q: { t: '2 sachets' }, veg: true, info: 'Pour les toasts, les feuilletés au chèvre et le fromage.' },
   { id: 'faux', shop: 'n', aisle: 'À trouver ici', name: 'Faux foie gras', q: { t: '1 pot' }, veg: true,
@@ -78,9 +77,8 @@ const ITEMS = [
   { id: 'pate', order: '3 × Marie pur beurre 230 g (1,29 €)',
     shop: 'i', aisle: 'Entrée', name: 'Pâtes feuilletées pur beurre', q: { t: '3 pâtes de 230 g' }, veg: true,
     info: '1 pour les 8 feuilletés au chèvre, 1 pour le Wellington, 1 de secours (décor ou rallonge).' },
-  { id: 'oeufs', order: '1 × boîte de 6 œufs bio fermiers de Loué (4,31 €)',
-    shop: 'i', aisle: 'Entrée', name: 'Œufs', q: { t: '6' }, veg: true,
-    info: '2 pour lier la farce du Wellington, 1 pour dorer les feuilletés au chèvre.' },
+  { id: 'oeufs', shop: 'i', aisle: 'Entrée', name: 'Œufs', q: { t: '6' }, veg: true,
+    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. 2 pour lier la farce du Wellington, 1 pour dorer les feuilletés au chèvre.' },
 
   // ——— Les deux plats ———
   { id: 'champ', order: '4 × champignons bruns de Paris 400 g (2,49 €)',
@@ -111,22 +109,24 @@ const ITEMS = [
   { id: 'bouil', order: '1 × bouillon cubes bio légumes Maggi, 8 cubes (1,95 €)',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Bouillon de légumes', q: { t: '1 boîte de cubes' }, veg: true,
     info: '70 cl de bouillon pour le bourguignon, 1 cube émietté dans le Wellington.' },
-  { id: 'herbes', order: 'Romarin de Provence en branche (1,82 €), bouquets garnis thym et laurier (1,34 €)',
-    web: 'Pas d’herbes fraîches ni de sauge en ligne : herbes séchées.',
-    shop: 'i', aisle: 'Plats : épicerie', name: 'Thym, romarin, laurier', q: { t: '1 de chaque' }, veg: true,
-    info: 'Le thym, vous l’avez déjà. Pas de sauge en ligne : le Wellington se fait sans.' },
-  { id: 'pois', order: '1 × pois chiches Saint Eloi, boîte de 400 g (265 g égoutté) (0,76 €)',
+  { id: 'herbes', order: 'Romarin de Provence en branche (1,82 €)',
+    shop: 'i', aisle: 'Plats : épicerie', name: 'Romarin', q: { t: '1 sachet' }, veg: true,
+    info: 'Le thym, vous l’avez déjà. Pas de sauge : le Wellington se fait sans.' },
+  { id: 'laurier', shop: 'i', aisle: 'Plats : épicerie', name: 'Laurier (ou bouquets garnis)', q: { t: '1 sachet' }, veg: true,
+    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Pour le bourguignon. Des feuilles de laurier seules suffisent, puisque vous avez le thym.' },
+  { id: 'pois', order: 'Remplacés à la livraison par 1 × pois chiches Top Budget, boîte de 265 g égoutté (0,61 €)',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Pois chiches', q: { t: '1 boîte de 400 g' }, veg: true, info: 'Wellington.' },
-  { id: 'chapelure', order: '1 × chapelure dorée Tipiak 250 g (0,69 €)',
-    web: 'Pas de panko en ligne : chapelure classique.',
-    shop: 'i', aisle: 'Plats : épicerie', name: 'Chapelure', q: { t: '1 boîte' }, veg: true, info: 'Wellington : environ 30 g, plus si la farce est trop humide.' },
+  { id: 'chapelure',
+    shop: 'i', aisle: 'Plats : épicerie', name: 'Chapelure', q: { t: '1 boîte' }, veg: true, info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Wellington : environ 30 g, plus si la farce est trop humide.' },
   { id: 'placard', shop: 'i', aisle: 'À vérifier dans les placards', name: 'Farine, huile d’olive, sel, poivre, film alimentaire', q: { t: 'Un peu de chaque' }, veg: true,
     info: 'Pas dans le panier. Farine : 4 c. à s. pour le bourguignon. Film alimentaire : pour rouler la farce du Wellington. Déjà à la maison d’après vous : sauce soja, concentré de tomate, muscade, thym, mayonnaise, papier cuisson, serviettes, sacs poubelle.' },
 
   // ——— Fromages et dessert ———
-  { id: 'from', order: '1 × comté 24 mois AOP 200 g (5,99 €), 1 × roquefort Société Caves Baragnaudes 150 g (4,79 €), 1 × brie de Meaux AOP au lait cru 200 g (3,44 €)',
+  { id: 'from', order: '1 × comté 24 mois AOP 200 g environ, 1 × roquefort Société Caves Baragnaudes 150 g (4,79 €)',
     promo: '« Foire au comté » AOP, de 9 à 30 mois, à partir de 16,99 € le kg, jusqu’au 24 déc.',
-    shop: 'i', aisle: 'Fromages et dessert', name: 'Plateau de 3 fromages', q: { t: 'Environ 550 g' } },
+    shop: 'i', aisle: 'Fromages et dessert', name: 'Comté et roquefort', q: { t: 'Environ 350 g' } },
+  { id: 'brie', shop: 'i', aisle: 'Fromages et dessert', name: 'Brie de Meaux', q: { t: '1 part de 200 g' },
+    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Le troisième fromage du plateau, de préférence AOP au lait cru.' },
   { id: 'fromv', shop: 'i', aisle: 'Fromages et dessert', name: 'Fromage sans présure animale', q: { t: '1 petit' }, veg: true, opt: true,
     look: 'Sur l’étiquette : « présure végétale », « coagulant microbien » ou « convient aux végétariens ».',
     info: 'Seulement si la personne végé évite la présure animale.' },
@@ -143,8 +143,10 @@ const ITEMS = [
     shop: 'i', aisle: 'Boissons', name: 'Champagne', q: { t: '2 bouteilles' } },
   { id: 'vin', order: '3 × Bourgogne Hautes-Côtes-de-Beaune rouge Pierre de Chaume (14,12 €), 1 × Bourgogne Chardonnay blanc Expert Club (7,17 €)',
     shop: 'i', aisle: 'Boissons', name: 'Vin de Bourgogne', q: { t: '3 rouges, 1 blanc' } },
-  { id: 'eau', order: '1 × San Pellegrino 1 l (0,65 €), 2 × pur jus de pomme bio Ethiquable 1 l (3,89 €)',
-    shop: 'i', aisle: 'Boissons', name: 'Eau pétillante et jus', q: { t: '1 l d’eau pétillante, 2 l de jus' }, info: 'Eau plate : celle du robinet, en carafe.' },
+  { id: 'eau', order: '1 × San Pellegrino 1 l (0,65 €)',
+    shop: 'i', aisle: 'Boissons', name: 'Eau pétillante', q: { t: '1 l' }, info: 'Eau plate : celle du robinet, en carafe.' },
+  { id: 'jus', shop: 'i', aisle: 'Boissons', name: 'Jus de pomme', q: { t: '2 l' }, veg: true,
+    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Pur jus, pour ceux qui ne boivent pas d’alcool.' },
 
 
   // ——— Jour du repas ———

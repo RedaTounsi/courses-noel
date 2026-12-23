@@ -3,7 +3,7 @@
    Chaque changement passe par act() : sauvegarde, réaffichage, annulation possible. */
 'use strict';
 
-const APP_VERSION = '1.5.4'; // à changer en même temps que VERSION dans sw.js
+const APP_VERSION = '1.6.0'; // à changer en même temps que VERSION dans sw.js
 const KEY = 'courses-noel-v1';
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -44,6 +44,7 @@ try { const d = JSON.parse(localStorage.getItem(KEY)); S = normalize(d); orderRe
 if (orderRev < ORDER_REV) ITEMS.filter(x => x.order).forEach(x => { if (!(S.it[x.id] || {}).st) S.it[x.id] = { ...S.it[x.id], st: 'got' }; });
 if (orderRev && orderRev < 3) S.guests = BASE_GUESTS; // menu revu pour 8 le 23 décembre
 if (orderRev && orderRev < 4 && S.it.faux) delete S.it.faux.st; // le faux foie gras sort du panier en ligne
+if (orderRev && orderRev < 6) ['saumon', 'figue', 'oeufs', 'chapelure'].forEach(k => { if (S.it[k]) delete S.it[k].st; }); // manquants à la livraison
 S.orderRev = ORDER_REV;
 let undoSnap = null, query = '', justId = null, toastTimer, installEvt = null, waitingSW = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Sauvegarde impossible sur ce téléphone'); } };
