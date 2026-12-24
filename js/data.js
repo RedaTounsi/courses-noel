@@ -8,10 +8,10 @@
 
 const BASE_GUESTS = 8;
 /* À augmenter quand la commande en ligne change : l'app recoche alors les produits commandés. */
-const ORDER_REV = 7;
+const ORDER_REV = 8;
 
 const SHOPS = {
-  i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Commande livrée le 23 décembre (283,98 € payés). 8 produits manquaient à la livraison : ils sont décochés ici, à acheter en magasin.' },
+  i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Commande livrée le 23 décembre (283,98 € payés). Les 8 produits qui manquaient à la livraison ont été rachetés le 24.' },
   n: { name: 'Bio et primeur', full: 'Naturalia, magasin bio ou primeur', note: 'Ce qui manque chez Intermarché. Chaque variété de champignon qui manque se remplace par le même poids de champignons bruns.' },
   g: { name: 'G20', full: 'G20', note: 'En dépannage.' },
   p: { name: 'Picard', full: 'Picard', note: 'En dépannage, avec un sac isotherme.' },
@@ -24,11 +24,8 @@ const MOVE_TO = ['i', 'n', 'g', 'p'];
    Unités : 'g', 'kg', 'cl', ou un nom au pluriel (ou '') pour ce qui se compte. */
 const ITEMS = [
   // ——— Apéro ———
-  { id: 'saumon',
-    promo: 'Labeyrie MSC sauvage, 6 tranches (185 g) : 7,39 € au lieu de 11,20 €, jusqu’au 24 déc.',
-    shop: 'i', aisle: 'Apéro', name: 'Saumon fumé', q: [10, 10, 'tranches'],
-    brands: 'Labeyrie « Le Norvège » (valeur sûre)',
-    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Chaque tranche coupée en 3 : une trentaine de blinis.' },
+  { id: 'saumon', shop: 'i', aisle: 'Apéro', name: 'Saumon fumé', q: { t: '8 tranches (2 paquets de 4)' },
+    info: 'Acheté le 24 chez Naturalia : saumon bio d’Irlande fumé au bois de chêne. Chaque tranche coupée en 4 : 32 morceaux pour les blinis.' },
   { id: 'blinis', order: '2 × Blini apéro x25 (2,28 €)',
     promo: '-68 % sur le 2e produit L’Atelier Blini (le moins cher des deux), jusqu’au 31 déc.',
     shop: 'i', aisle: 'Apéro', name: 'Blinis', q: [50, 50, 'petits'], brands: 'Blini',
@@ -52,7 +49,7 @@ const ITEMS = [
   { id: 'toasts', order: '1 × Jacquet Les Toasts pour foie gras, briochés et nature, 500 g (2,96 €)',
     shop: 'i', aisle: 'Apéro', name: 'Toasts pour foie gras', q: { t: '1 sachet de 500 g' }, veg: true,
     info: 'Petits toasts tout prêts, moitié briochés, moitié nature. Aussi pour les toasts au faux foie gras.' },
-  { id: 'figue', shop: 'i', aisle: 'Apéro', name: 'Chutney de figue', q: { t: '1 pot' }, veg: true, info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Sous le foie gras et sous le faux foie gras.' },
+  { id: 'figue', shop: 'i', aisle: 'Apéro', name: 'Chutney de figue', q: { t: '1 pot' }, veg: true, info: 'Racheté le 24. Sous le foie gras et sous le faux foie gras.' },
   { id: 'mache', order: '2 × mâche Florette 125 g (2,05 €)',
     shop: 'i', aisle: 'Apéro', name: 'Mâche', q: { t: '2 sachets' }, veg: true, info: 'Pour les toasts, les feuilletés au chèvre et le fromage.' },
   { id: 'faux', shop: 'n', aisle: 'À trouver ici', name: 'Faux foie gras', q: { t: '1 pot' }, veg: true,
@@ -61,8 +58,8 @@ const ITEMS = [
     info: 'Achetés le 24 : 400 g. Les plus parfumés, presque fumés. Les 2 boîtes de shiitakés séchés restent en réserve.' },
   { id: 'pleu', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Pleurotes', q: { t: '320 g' }, veg: true,
     info: 'Achetées le 24 : 320 g. Texture tendre. À déchirer à la main plutôt qu’à couper.' },
-  { id: 'giro', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Girolles', q: { t: '150 à 200 g' }, veg: true, opt: true,
-    info: 'L’option « élégante » de la recette. Hors saison en décembre : fraîches, elles seront rares et chères. À poêler à part et à ajouter à la toute fin.' },
+  { id: 'giro', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Girolles en bocal', q: { t: '1 bocal' }, veg: true,
+    info: 'Achetées le 24 chez Franprix, en bocal. À rincer, sécher, poêler 2 à 3 min au beurre et ajouter à la toute fin du bourguignon.' },
   { id: 'fauxsaumon', web: 'Aucun saumon végétal chez Intermarché en ligne.',
     shop: 'n', aisle: 'À trouver ici', name: 'Faux saumon fumé (végétal)', q: { t: '1 paquet' }, veg: true,
     info: 'Pour les blinis végé. Sinon : blinis crème et aneth avec un zeste de citron.' },
@@ -76,7 +73,7 @@ const ITEMS = [
     shop: 'i', aisle: 'Entrée', name: 'Pâtes feuilletées pur beurre', q: { t: '3 pâtes de 230 g' }, veg: true,
     info: '1 pour les 8 feuilletés au chèvre, 1 pour le Wellington, 1 de secours (décor ou rallonge).' },
   { id: 'oeufs', shop: 'i', aisle: 'Entrée', name: 'Œufs', q: { t: '6' }, veg: true,
-    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. 2 pour lier la farce du Wellington, 1 pour dorer les feuilletés au chèvre.' },
+    info: 'Racheté le 24. 2 pour lier la farce du Wellington, 1 pour dorer les feuilletés au chèvre.' },
 
   // ——— Les deux plats ———
   { id: 'champ', order: '4 × champignons bruns de Paris 400 g (2,49 €)',
@@ -111,11 +108,11 @@ const ITEMS = [
     shop: 'i', aisle: 'Plats : épicerie', name: 'Romarin', q: { t: '1 sachet' }, veg: true,
     info: 'Le thym, vous l’avez déjà. Pas de sauge : le Wellington se fait sans.' },
   { id: 'laurier', shop: 'i', aisle: 'Plats : épicerie', name: 'Laurier (ou bouquets garnis)', q: { t: '1 sachet' }, veg: true,
-    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Pour le bourguignon. Des feuilles de laurier seules suffisent, puisque vous avez le thym.' },
+    info: 'Racheté le 24. Pour le bourguignon. Des feuilles de laurier seules suffisent, puisque vous avez le thym.' },
   { id: 'pois', order: 'Remplacés à la livraison par 1 × pois chiches Top Budget, boîte de 265 g égoutté (0,61 €)',
     shop: 'i', aisle: 'Plats : épicerie', name: 'Pois chiches', q: { t: '1 boîte de 400 g' }, veg: true, info: 'Wellington.' },
   { id: 'chapelure',
-    shop: 'i', aisle: 'Plats : épicerie', name: 'Chapelure', q: { t: '1 boîte' }, veg: true, info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Wellington : environ 30 g, plus si la farce est trop humide.' },
+    shop: 'i', aisle: 'Plats : épicerie', name: 'Chapelure', q: { t: '1 boîte' }, veg: true, info: 'Racheté le 24. Wellington : environ 30 g, plus si la farce est trop humide.' },
   { id: 'placard', shop: 'i', aisle: 'À vérifier dans les placards', name: 'Farine, huile d’olive, sel, poivre, film alimentaire', q: { t: 'Un peu de chaque' }, veg: true,
     info: 'Pas dans le panier. Farine : 4 c. à s. pour le bourguignon. Film alimentaire : pour rouler la farce du Wellington. Déjà à la maison d’après vous : sauce soja, concentré de tomate, muscade, thym, mayonnaise, papier cuisson, serviettes, sacs poubelle.' },
 
@@ -124,7 +121,7 @@ const ITEMS = [
     promo: '« Foire au comté » AOP, de 9 à 30 mois, à partir de 16,99 € le kg, jusqu’au 24 déc.',
     shop: 'i', aisle: 'Fromages et dessert', name: 'Comté et roquefort', q: { t: 'Environ 350 g' } },
   { id: 'brie', shop: 'i', aisle: 'Fromages et dessert', name: 'Brie de Meaux', q: { t: '1 part de 200 g' },
-    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Le troisième fromage du plateau, de préférence AOP au lait cru.' },
+    info: 'Racheté le 24. Le troisième fromage du plateau, de préférence AOP au lait cru.' },
   { id: 'fromv', shop: 'i', aisle: 'Fromages et dessert', name: 'Fromage sans présure animale', q: { t: '1 petit' }, veg: true, opt: true,
     look: 'Sur l’étiquette : « présure végétale », « coagulant microbien » ou « convient aux végétariens ».',
     info: 'Seulement si la personne végé évite la présure animale.' },
@@ -144,7 +141,7 @@ const ITEMS = [
   { id: 'eau', order: '1 × San Pellegrino 1 l (0,65 €)',
     shop: 'i', aisle: 'Boissons', name: 'Eau pétillante', q: { t: '1 l' }, info: 'Eau plate : celle du robinet, en carafe.' },
   { id: 'jus', shop: 'i', aisle: 'Boissons', name: 'Jus de pomme', q: { t: '2 l' }, veg: true,
-    info: 'Manquant à la livraison du 23 déc. : à acheter en magasin. Pur jus, pour ceux qui ne boivent pas d’alcool.' },
+    info: 'Racheté le 24. Pur jus, pour ceux qui ne boivent pas d’alcool.' },
 
 
   // ——— Jour du repas ———
@@ -163,7 +160,7 @@ const MENU = [
       'Foie gras : sors-le du frigo 15 min avant. Tranche-le avec un couteau passé sous l’eau chaude et essuyé entre chaque tranche, puis recoupe à la taille des toasts. Garnis-les au dernier moment pour qu’ils restent croustillants.',
       'Toasts : les petits toasts Jacquet tout prêts, passés 1 à 2 min au grille-pain ou au four pour les tiédir. Sur chacun : une pointe de chutney de figue, 2 ou 3 feuilles de mâche, le foie gras par-dessus, un tour de poivre.',
       'Blinis : 2 à 3 min au four ou au grille-pain, juste tièdes. Laisse-les refroidir une minute avant de garnir, sinon la crème coule.',
-      'Sur chaque blini : un tiers de tranche de saumon, une petite cuillère de crème épaisse, une pincée d’aneth, quelques gouttes de citron.',
+      'Sur chaque blini : un quart de tranche de saumon, une petite cuillère de crème épaisse, une pincée d’aneth, quelques gouttes de citron.',
       'Crevettes : dans un bol, la mayonnaise et des quartiers de citron à côté, avec des piques.'
     ],
     veg: 'Blinis au faux saumon avec crème et aneth, et toasts de faux foie gras sur chutney et mâche. Dresse-les sur une assiette à part, pour ne pas les mélanger avec le saumon et le foie gras.' },
@@ -213,7 +210,7 @@ const MENU = [
         ing: [
           '2 kg de champignons, selon tes achats du 24 : 1 280 g de champignons bruns de Paris (un peu plus de 3 barquettes) en lamelles ou en quartiers, 400 g de shiitakés frais en lamelles, 320 g de pleurotes déchirées à la main',
           'En option, pour plus de goût : 1 boîte de shiitakés séchés (25 g), trempés 20 à 30 min dans de l’eau tiède. L’eau de trempage, filtrée, remplace une partie du bouillon',
-          'En option : les girolles en bocal, rincées, séchées, poêlées 2 à 3 min au beurre et ajoutées dans les 10 dernières minutes, ou au moment de réchauffer',
+          'Les girolles en bocal (Franprix) : rincées, séchées, poêlées 2 à 3 min au beurre et ajoutées dans les 10 dernières minutes, ou au moment de réchauffer',
           '6 carottes en rondelles',
           '20 échalotes coupées en deux ou en quatre',
           '6 gousses d’ail hachées',
