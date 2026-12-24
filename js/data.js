@@ -8,7 +8,7 @@
 
 const BASE_GUESTS = 8;
 /* À augmenter quand la commande en ligne change : l'app recoche alors les produits commandés. */
-const ORDER_REV = 6;
+const ORDER_REV = 7;
 
 const SHOPS = {
   i: { name: 'Intermarché', full: 'Intermarché Express', note: 'Commande livrée le 23 décembre (283,98 € payés). 8 produits manquaient à la livraison : ils sont décochés ici, à acheter en magasin.' },
@@ -57,12 +57,10 @@ const ITEMS = [
     shop: 'i', aisle: 'Apéro', name: 'Mâche', q: { t: '2 sachets' }, veg: true, info: 'Pour les toasts, les feuilletés au chèvre et le fromage.' },
   { id: 'faux', shop: 'n', aisle: 'À trouver ici', name: 'Faux foie gras', q: { t: '1 pot' }, veg: true,
     info: 'Pour les toasts végé : celui que vous aimez bien, chez Naturalia.' },
-  { id: 'shii', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Shiitakés frais', q: { t: 'Environ 400 g' }, veg: true,
-    info: 'Les plus parfumés, presque fumés. Primeur, magasin bio ou épicerie asiatique.' },
-  { id: 'porto', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Portobellos', q: { t: 'Environ 400 g' }, veg: true,
-    info: 'De gros champignons de Paris à maturité, charnus. S’il n’y en a pas, les champignons bruns en plus font l’affaire.' },
-  { id: 'pleu', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Pleurotes', q: { t: 'Environ 400 g' }, veg: true,
-    info: 'Texture tendre. À déchirer à la main plutôt qu’à couper.' },
+  { id: 'shii', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Shiitakés frais', q: { t: '400 g' }, veg: true,
+    info: 'Achetés le 24 : 400 g. Les plus parfumés, presque fumés. Les 2 boîtes de shiitakés séchés restent en réserve.' },
+  { id: 'pleu', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Pleurotes', q: { t: '320 g' }, veg: true,
+    info: 'Achetées le 24 : 320 g. Texture tendre. À déchirer à la main plutôt qu’à couper.' },
   { id: 'giro', shop: 'n', aisle: 'Champignons du bourguignon', name: 'Girolles', q: { t: '150 à 200 g' }, veg: true, opt: true,
     info: 'L’option « élégante » de la recette. Hors saison en décembre : fraîches, elles seront rares et chères. À poêler à part et à ajouter à la toute fin.' },
   { id: 'fauxsaumon', web: 'Aucun saumon végétal chez Intermarché en ligne.',
@@ -84,7 +82,7 @@ const ITEMS = [
   { id: 'champ', order: '4 × champignons bruns de Paris 400 g (2,49 €)',
     web: 'Ni shiitakés, ni portobellos, ni pleurotes, ni girolles fraîches en ligne : uniquement des champignons bruns de Paris.',
     shop: 'i', aisle: 'Plats : légumes', name: 'Champignons bruns de Paris', q: { t: '1,6 kg (4 barquettes)' }, veg: true,
-    info: '800 g pour le bourguignon, 220 g pour le Wellington. Le reste (environ 580 g) sert de marge si une des autres variétés manque.' },
+    info: '1 280 g pour le bourguignon (ils remplacent les portobellos et complètent les pleurotes), 220 g pour le Wellington. Il en reste environ 100 g.' },
   { id: 'carottes', order: '1 × carottes bio, filet de 1 kg (2,29 €)',
     shop: 'i', aisle: 'Plats : légumes', name: 'Carottes', q: { t: '8 (1 kg)' }, veg: true, info: '6 pour le bourguignon, 2 pour le Wellington.' },
   { id: 'echal', order: '1 filet de 500 g (1,19 €) + 100 g en vrac (0,32 €)',
@@ -200,8 +198,9 @@ const MENU = [
           '1 pâte feuilletée, 1 à 2 c. à s. de beurre fondu'
         ],
         steps: [
+          'Champignons : ne les épluche pas et ne les lave pas à grande eau. Essuie-les avec un papier absorbant humide et recoupe juste le bout sec du pied. S’ils sont très terreux, passe-les très vite sous l’eau froide et sèche-les aussitôt : gorgés d’eau, ils bouillent au lieu de dorer.',
           'Fais suer l’oignon, le céleri, les carottes et l’ail dans l’huile, 8 min à feu moyen.',
-          'Ajoute les champignons mixés. Fais revenir 10 min, jusqu’à ce que l’eau soit évaporée.',
+          'Ajoute les champignons mixés. Fais revenir 10 min, jusqu’à ce que l’eau soit évaporée et la poêle sèche : c’est ce qui garde la pâte croustillante.',
           'Ajoute les herbes, 1 à 2 min. Puis la sauce soja, le concentré de tomate et le cube émietté, encore 1 min. Laisse refroidir.',
           'Mélange avec les pois chiches écrasés, la chapelure, les œufs, sel et poivre. Sans les noix, la farce est un peu plus humide : rajoute de la chapelure jusqu’à ce qu’elle se tienne.',
           'Avec du film alimentaire, forme un boudin bien serré. Au frigo jusqu’au montage (la veille, c’est parfait).',
@@ -212,8 +211,9 @@ const MENU = [
         ] },
       { name: 'Bourguignon de champignons', note: 'Recette pour 4 doublée pour 8. Il te faut une cocotte d’au moins 6 litres, ou deux cocottes.',
         ing: [
-          '2 kg de champignons mélangés, en lamelles ou en cubes : 800 g de champignons bruns de Paris, 400 g de shiitakés, 400 g de portobellos, 400 g de pleurotes (la recette cite ces quatre variétés, la répartition est une proposition)',
-          'En option : 150 à 200 g de girolles, poêlées à part et ajoutées à la toute fin',
+          '2 kg de champignons, selon tes achats du 24 : 1 280 g de champignons bruns de Paris (un peu plus de 3 barquettes) en lamelles ou en quartiers, 400 g de shiitakés frais en lamelles, 320 g de pleurotes déchirées à la main',
+          'En option, pour plus de goût : 1 boîte de shiitakés séchés (25 g), trempés 20 à 30 min dans de l’eau tiède. L’eau de trempage, filtrée, remplace une partie du bouillon',
+          'En option : les girolles en bocal, rincées, séchées, poêlées 2 à 3 min au beurre et ajoutées dans les 10 dernières minutes, ou au moment de réchauffer',
           '6 carottes en rondelles',
           '20 échalotes coupées en deux ou en quatre',
           '6 gousses d’ail hachées',
@@ -227,6 +227,7 @@ const MENU = [
           'Sel, poivre'
         ],
         steps: [
+          'Champignons : ne les épluche pas et ne les lave pas à grande eau. Essuie-les avec un papier absorbant humide et recoupe juste le bout sec du pied. S’ils sont très terreux, passe-les très vite sous l’eau froide et sèche-les aussitôt : gorgés d’eau, ils bouillent au lieu de dorer. Pour les shiitakés frais, retire les pieds, trop fermes.',
           'Fais dorer les champignons dans une partie du beurre, à feu assez vif, variété par variété, en 4 ou 5 fois : s’ils sont trop serrés, ils rendent leur eau au lieu de dorer. C’est l’étape longue, compte 30 min.',
           'Réserve-les dans un saladier, sale et poivre.',
           'Dans la même cocotte, fais revenir les carottes et les échalotes dans le reste du beurre. Ajoute l’ail au bout de 5 min.',
